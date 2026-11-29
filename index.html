@@ -516,7 +516,7 @@ html,body{height:100%;overflow:hidden}
 .embi.r0 img,.embi.r1 img{width:82%;margin:0 auto}.embi.r2 img,.embi.r3 img{width:90%;margin:0 auto}
 .rstep.lock .embi img{filter:grayscale(.9) opacity(.45)}
 
-.spr .accx{position:absolute;pointer-events:none;height:auto;display:none;transform-origin:50% 78%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.spr .accx{position:absolute;pointer-events:none;height:auto;display:none;transform-origin:50% 100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
 
 .amal .wardbtn{position:absolute;pointer-events:auto;right:4%;top:18%;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#C2607E;display:grid;place-items:center;box-shadow:0 4px 12px rgba(90,60,90,.18);cursor:pointer;animation:floaty 2.6s ease-in-out infinite}.amal .wardbtn svg{width:22px}
 .wscreen{gap:8px}.wbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
@@ -1172,6 +1172,7 @@ const LPAL={pink:['وردي فاتح',0,1,0,'#F7C6D3'],rose:['وردي',338,1.05
 const LHAIR={brown:['بني',0,1,0,'#7A5236'],dark:['بني غامق',0,.9,-.17,'#3E2A1E'],caramel:['كراميل',4,1.05,.13,'#B98552'],auburn:['كستنائي',-10,1.25,-.02,'#8E4630']};
 const ACCS=[['star','طوق النجمة',1],['heart','مشبك القلب',1],['sakura','مشبك الكرز',2],['flower','تاج الورد',3],['bfly','مشبك الفراشة',4],['straw','مشبك الفراولة',5],['bear','أذان الدبدوب',6],['party','قبعة الحفلة',7],['sun','مشبك دوّار الشمس',8],['cat','أذان القطة',9],['leaf','طوق الأوراق',11],['cloud','طوق الغيمة',12],['bunny','أذان الأرنب',14],['rainbow','طوق قوس قزح',16],['sunhat','قبعة الشمس',18],['moon','طوق القمر',20],['tiara','التاجية الفضية',22],['grad','قبعة التخرج',24],['crown','تاج الأميرة',27],['halo','هالة النجوم',30]];
 ACCS.push(['dotclip','مشبك منقّط',1],['stripeclip','مشبك مخطط',3],['kitclip','مشبك القطوة',6]);
+const ACC_FIT={crown:[.26,.06],tiara:[.27,.055],flower:[.34,.075],party:[.19,.05],star:[.38,.1],cat:[.4,.105],bunny:[.36,.1],bear:[.4,.105],leaf:[.4,.1],cloud:[.38,.1],moon:[.4,.1],rainbow:[.4,.095],halo:[.28,-.03],grad:[.34,.065],sunhat:[.48,.115]};
 const SIDE_ACC={sun:1,bfly:1,straw:1,heart:1,sakura:1,dotclip:1,stripeclip:1,kitclip:1};
 const XACC={face:[['hglass','نظارة القلوب',4],['sglass','نظارة النجوم',8]],neck:[['scarf','الوشاح',5],['pearls','عقد اللؤلؤ',12]],charm:[['bunnych','تعليقة الأرنب',2],['strawch','تعليقة الفراولة',7]]};
 const XSVG={hglass:'<path d="M4 14h56" stroke="#E2809B" stroke-width="2"/><path d="M18 26C8 20 4 14 7 10s8-3 11 1c3-4 8-5 11-1s-1 10-11 16z" fill="#F7C6D3" fill-opacity=".85" stroke="#E2809B" stroke-width="2"/><path d="M46 26c-10-6-14-12-11-16s8-3 11 1c3-4 8-5 11-1s-1 10-11 16z" fill="#F7C6D3" fill-opacity=".85" stroke="#E2809B" stroke-width="2"/>',
@@ -1232,15 +1233,15 @@ function analyze(S){// per-pixel class: 0 none,1 dress,2 bow,3 hair,4 bag/shoes 
   if(!n||!hn){anch.push(null);continue}cx/=n;cy/=n;hx/=hn;hy/=hn;const vx=hx-cx,vy=hy-cy,n2=vx*vx+vy*vy||1;let tm=-1e9,ax=0,ay=0,an=0;
   for(let y=y0;y<y0+ch;y++)for(let x=x0;x<x0+cw;x++){const i=y*w+x;if(cls[i]===1){const t=((x-cx)*vx+(y-cy)*vy)/n2;if(t>1)cls[i]=2}if(cls[i]===3){const t=((x-cx)*vx+(y-cy)*vy)/n2;if(t>tm)tm=t}}
   for(let y=y0;y<y0+ch;y++)for(let x=x0;x<x0+cw;x++){const i=y*w+x;if(cls[i]===3){const t=((x-cx)*vx+(y-cy)*vy)/n2;if(t>tm-.12){ax+=x;ay+=y;an++}}}
-  ax/=an;ay/=an;const L=Math.sqrt(n2),ux=vx/L,uy=vy/L,sc=cw/256;let fx=0,fy=0,fn=0,hx2=0,hy2=0,hn2=0,bx=0,by=0,bn=0,dk=0;
+  ax/=an;ay/=an;const L=Math.sqrt(n2),ux=vx/L,uy=vy/L,sc=cw/256;let fx=0,fy=0,fn=0,hx2=0,hy2=0,hn2=0,bx=0,by=0,bn=0,dk=0,pmn=1e9,pmx=-1e9;
   for(let y=y0;y<y0+ch;y++)for(let x=x0;x<x0+cw;x++){const i=y*w+x;if(px[i*4+3]<128)continue;const t=((x-cx)*vx+(y-cy)*vy)/n2,dist=(tm-t)*L/sc;const sk=H[i]>8&&H[i]<40&&Lg[i]>.62&&Sa[i]>.2&&cls[i]!==3;
-   if(dist<70&&(sk||cls[i]===3)){hx2+=x;hy2+=y;hn2++}if(sk&&dist>12&&dist<70){fx+=x;fy+=y;fn++}if(Lg[i]<.2)dk++;if(cls[i]===4&&t>-.4&&t<.9){bx+=x;by+=y;bn++}}
+   if(dist<70&&(sk||cls[i]===3)){hx2+=x;hy2+=y;hn2++}if(sk&&dist>12&&dist<70){fx+=x;fy+=y;fn++}if(Lg[i]<.2)dk++;if(dist>18&&dist<40){const pp=(x-ax)*(-uy)+(y-ay)*ux;if(pp<pmn)pmn=pp;if(pp>pmx)pmx=pp}if(cls[i]===4&&t>-.4&&t<.9){bx+=x;by+=y;bn++}}
   let face=null,neck=null,view=0,dir=1,charm=null;
   if(fn>120*sc*sc&&hn2&&dk>60*sc*sc){fx/=fn;fy/=fn;hx2/=hn2;hy2/=hn2;const qx=-uy,qy=ux;let mn=1e9,mx=-1e9;for(let y=y0;y<y0+ch;y+=2)for(let x=x0;x<x0+cw;x+=2){const i=y*w+x;if(px[i*4+3]<128)continue;const t=((x-cx)*vx+(y-cy)*vy)/n2;if((tm-t)*L/sc<70){const pp=(x-hx2)*qx+(y-hy2)*qy;if(pp<mn)mn=pp;if(pp>mx)mx=pp}}
    const off=((fx-hx2)*qx+(fy-hy2)*qy)/((mx-mn)||1);view=Math.abs(off)<.09?0:Math.abs(off)<.17?1:2;dir=off*(qx>=0?1:-1)>=0?1:-1;
    face={x:(fx-x0)/cw,y:(fy-y0)/ch};neck={x:(fx-ux*38*sc-x0)/cw,y:(fy-uy*38*sc-y0)/ch}}
   if(bn>200*sc*sc)charm={x:(bx/bn-x0)/cw,y:(by/bn-y0)/ch};
-  anch.push({x:(ax-x0)/cw,y:(ay-y0)/ch,ang:Math.atan2(vx,-vy)*180/Math.PI,ux,uy,face,neck,view,dir,charm})}
+  anch.push({hw:pmx>pmn?(pmx-pmn)/cw:.36,x:(ax-x0)/cw,y:(ay-y0)/ch,ang:Math.atan2(vx,-vy)*180/Math.PI,ux,uy,face,neck,view,dir,charm})}
  return {cls,H,Sa,Lg,anch}}
 const SANAL={};
 function sheetFor(name,look){const L=Object.assign({},look||store.look),key=name+'|'+keyOf(L);if(SHEETS[key])return Promise.resolve(SHEETS[key]);return SHEETP[key]||(SHEETP[key]=buildSheet(name,L,key).then(u=>{SHEETS[key]=u;LASTSHEET[name]=u;return u}))}
@@ -1260,7 +1261,7 @@ const SPRITES=new Set();
 const fpos=(e,i)=>{e.style.backgroundPosition=`${(i%4)*100/3}% ${Math.floor(i/4)*50}%`};
 class Sprite{constructor(el){this.el=el;this.n=document.createElement('div');this.n.className='sprx';el.appendChild(this.n);this.ax=document.createElement('img');this.ax.className='accx';this.ax.alt='';el.appendChild(this.ax);this.xs={};['neck','face','charm'].forEach(k=>{const e=document.createElement('img');e.className='accx x'+k;e.alt='';el.appendChild(e);this.xs[k]=e});this.pet=document.createElement('div');this.pet.className='petx';el.appendChild(this.pet);this.pi=0;this.pacc=0;this.fxT=0;this.name='';this.i=0;this.acc=0;SPRITES.add(this)}
  play(name,o={}){this.el.style.transform=o.flip?'scaleX(-1)':'';if(name===this.name&&!o.restart)return;this.name=name;this.i=0;this.acc=0;const want=lookKey()+name;this.want=want;const cached=SHEETS[name+'|'+lookKey()];this.el.style.backgroundImage=`url(${cached||(isDefLook()?`assets/amal-${name}.webp`:(LASTSHEET[name]||`assets/amal-${name}.webp`))})`;if(!cached)sheetFor(name).then(u=>{if(this.want===want){this.el.style.backgroundImage=`url(${u})`;this.draw()}});this.draw()}
- draw(){fpos(this.el,this.i);fpos(this.n,(this.i+1)%12);this.drawX();{const id=this.accOverride!==undefined?this.accOverride:store.look.acc,an=id&&ANCH[this.name]&&ANCH[this.name][this.i],ax=this.ax;if(!an){ax.style.display='none'}else{if(ax.dataset.a!==id){ax.dataset.a=id;ax.src=accSrc(id)}const side=SIDE_ACC[id],W=side?.15:.3,px=an.x+(side?-an.uy*.07:0),py=an.y+(side?an.ux*.07:0);ax.style.display='block';ax.style.width=W*100+'%';ax.style.left=px*100+'%';ax.style.top=py*100+'%';ax.style.transform=`translate(-50%,-62%) rotate(${an.ang+(side?-25:0)}deg)`}}this.n.style.opacity=this.name?Math.min(1,this.acc*SPR[this.name]):0}
+ draw(){fpos(this.el,this.i);fpos(this.n,(this.i+1)%12);this.drawX();{const id=this.accOverride!==undefined?this.accOverride:store.look.acc,an=id&&ANCH[this.name]&&ANCH[this.name][this.i],ax=this.ax;if(!an){ax.style.display='none'}else{if(ax.dataset.a!==id){ax.dataset.a=id;ax.src=accSrc(id)}const side=SIDE_ACC[id],k=Math.min(1.1,Math.max(.88,(an.hw||.36)/.36)),F=ACC_FIT[id]||[.3,.05],W=(side?.13:F[0])*k,dd=(side?.06:F[1])*k,pf=an.face?((an.face.x-an.x)*(-an.uy)+(an.face.y-an.y)*an.ux)*.65:0,so=(side?.085*k*(an.dir||1):0)+pf,px=an.x-an.ux*dd+(-an.uy)*so,py=an.y-an.uy*dd+(an.ux)*so;ax.style.display='block';ax.style.width=W*100+'%';ax.style.left=px*100+'%';ax.style.top=py*100+'%';ax.style.transform=`translate(-50%,${side?'-50%':'-100%'}) rotate(${an.ang+(side?-20*(an.dir||1):0)}deg)`}}this.n.style.opacity=this.name?Math.min(1,this.acc*SPR[this.name]):0}
  drawX(){const an=ANCH[this.name]&&ANCH[this.name][this.i],L=store.look,O=this.lookOverride||{};
   for(const k of ['face','neck','charm']){const e=this.xs[k],id=k in O?O[k]:L[k],pt=an&&(k==='charm'?an.charm:an[k]);if(!id||!pt||((k==='face')&&an.view===2&&0)){e.style.display='none';continue}
    const v=k==='charm'?0:an.view,src=xSrc(id,v);if(e.dataset.s!==src){e.dataset.s=src;e.src=src}const W=k==='face'?.2:k==='neck'?.24:.1,sx=(k!=='charm'&&!XIMG[id+v])?[1,.78,.5][v]:1,fl=an.dir<0?-1:1;
