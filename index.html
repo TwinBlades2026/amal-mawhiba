@@ -427,7 +427,7 @@ html,body{height:100%;overflow:hidden}
 @keyframes wob{50%{transform:scale(1.08) rotate(-2deg)}}
 .cbadge{width:140px;margin:10px auto 0;animation:bspin 1s cubic-bezier(.3,1.4,.5,1)}
 @keyframes bspin{from{transform:rotateY(540deg) scale(.4)}}
-.cbadge svg{width:100%;filter:drop-shadow(0 8px 14px rgba(242,201,76,.45))}
+.cbadge img{width:100%;filter:drop-shadow(0 8px 14px rgba(242,201,76,.45))}
 .camal{width:150px;margin:0 auto -10px}.clvl{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#F7DC8C,#F4AFC0);font:800 30px var(--display);color:#4A3B4F;box-shadow:0 4px 0 #E2809B;animation:popin .6s .3s backwards}
 .cflame{display:grid;place-items:center;position:relative;width:120px;margin:8px auto 0;animation:flick 1s ease-in-out infinite alternate}.cflame svg{width:120px}.cflame b{position:absolute;top:58%;font:800 30px var(--display);color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.25)}
 @keyframes flick{to{transform:scale(1.06) rotate(2deg)}}
@@ -446,8 +446,8 @@ html,body{height:100%;overflow:hidden}
 .psec .prog i{inset:0 auto 0 0}
 .pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}.pstats b{display:block;font:800 26px var(--display);color:var(--c2d)}.pstats small{color:var(--muted);font-size:12px}
 .bgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.bcell{display:grid;justify-items:center;gap:2px;text-align:center;cursor:pointer}.bcell .bdg{width:min(64px,100%)}.bcell b{font-size:12px}.bcell small{font-size:10px;color:var(--muted);line-height:1.2}
-.bdg.locked{filter:grayscale(1) opacity(.4)}.bcell.got .bdg{filter:drop-shadow(0 4px 8px rgba(242,201,76,.4))}
+.bcell{display:grid;justify-items:center;gap:2px;text-align:center;cursor:pointer}.bcell .bdg{width:min(86px,100%)}.bcell b{font-size:12px}.bcell small{font-size:10px;color:var(--muted);line-height:1.2}
+.bdg{display:block;aspect-ratio:1;object-fit:contain}.bdg.locked{filter:grayscale(1) opacity(.35)}.bcell.got .bdg{filter:drop-shadow(0 4px 8px rgba(242,201,76,.4))}
 .bcell.wig .bdg{animation:jump .5s}
 @media (max-width:540px){.pgrid{grid-template-columns:1fr}.bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.pstats{grid-template-columns:repeat(2,1fr);gap:8px}.lstep b{font-size:9px}}
 
@@ -1217,7 +1217,7 @@ const BADGE_ICON={first:'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 
  st1:'<path d="M7 20h10M12 20V5l6 3-6 3" stroke="#62AE7C" stroke-width="2" fill="#F4AFC0" stroke-linejoin="round"/>',st5:'<path d="M4 18c3-6 6 2 9-4s5-2 7-6" stroke="#E9BE52" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="4" cy="18" r="1.8" fill="#9CC3E0"/><circle cx="9" cy="15" r="1.8" fill="#9CC3E0"/><circle cx="13" cy="14" r="1.8" fill="#9CC3E0"/><circle cx="17" cy="10" r="1.8" fill="#9CC3E0"/><circle cx="20" cy="8" r="1.8" fill="#9CC3E0"/>',st15:'<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M10 14h4v3h-4zM8 20h8" fill="#F2C94C" stroke="#C99A2E" stroke-width="1.4" stroke-linejoin="round"/>',
  blitz20:'<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#F2C94C" stroke="#C99A2E" stroke-width="1"/>',c100:'<path d="M7 8h10v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="#C6E3F2" stroke="#5E9AC8" stroke-width="1.2"/><path d="M8 5h8v3H8z" fill="#E2809B"/><path d="M12 11l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#F2C94C"/>',d3:'<circle cx="12" cy="10" r="4" fill="#F7DC8C"/><path d="M12 3v2M12 15v2M5 10h2M17 10h2M7 5l1.4 1.4M15.6 13.6 17 15M7 15l1.4-1.4M15.6 6.4 17 5" stroke="#E9BE52" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="20" r="1.2" fill="#E2809B"/><circle cx="12" cy="20" r="1.2" fill="#E2809B"/><circle cx="15" cy="20" r="1.2" fill="#E2809B"/>',d7:'<path d="M3 15a9 9 0 0 1 18 0" stroke="#E2809B" stroke-width="2" fill="none"/><path d="M5.5 15a6.5 6.5 0 0 1 13 0" stroke="#F2C94C" stroke-width="2" fill="none"/><path d="M8 15a4 4 0 0 1 8 0" stroke="#62AE7C" stroke-width="2" fill="none"/><rect x="8" y="16" width="8" height="6" rx="1" fill="#fff" stroke="#9A7DCB"/>',top:'<path d="M4 17l2-9 4 4 2-6 2 6 4-4 2 9z" fill="#F2C94C" stroke="#C99A2E" stroke-width="1.2" stroke-linejoin="round"/><rect x="4" y="17" width="16" height="3" rx="1" fill="#E9BE52"/>'};
 ['flex','sci','lang','math'].forEach((s,i)=>{const c=['#F4AFC0','#A8D5B5','#C6B2E2','#F7DC8C'][i];BADGE_ICON[s+'3']=`<circle cx="12" cy="11" r="3" fill="#fff"/>${[0,60,120,180,240,300].map(a=>`<ellipse cx="${12+5*Math.cos(a*Math.PI/180)}" cy="${11+5*Math.sin(a*Math.PI/180)}" rx="3.2" ry="3.2" fill="${c}"/>`).join('')}<circle cx="12" cy="11" r="2.6" fill="#F7DC8C"/><path d="M12 15v6" stroke="#62AE7C" stroke-width="1.8"/>`});
-const badgeSVG=(id,lock)=>`<svg viewBox="0 0 24 24" class="bdg ${lock?'locked':''}"><circle cx="12" cy="12" r="11.4" fill="#FFF8EC" stroke="${lock?'#DDD':'#F4AFC0'}" stroke-width="1.2"/><g transform="translate(3.6 3.4) scale(.7)">${BADGE_ICON[id]||''}</g></svg>`;
+const badgeSVG=(id,lock)=>`<img src="assets/badge-${id}.webp" class="bdg ${lock?'locked':''}" alt="" draggable="false">`;
 let CQ=[],cBusy=false;
 function checkProgress(){BADGES.forEach(([id,n,d,f])=>{if(!store.ach[id]&&f()){store.ach[id]=Date.now();CQ.push({t:'badge',id,n,d})}});save();runCQ()}
 function queueLevel(l){CQ.unshift({t:'level',l});runCQ()}
