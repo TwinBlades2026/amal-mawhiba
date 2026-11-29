@@ -1214,7 +1214,7 @@ function flashBg(ok){const f=$('#flashbg');f.className='flashbg';f.style.backgro
 function endRound(){clearT();sheetHost.innerHTML='';const sid=G.sid,RK=G.rkey,RP=G.pool,RT=G.title,c=G.correct,stars=starsOf(c/G.total);
  const before=store.xp,oldL=lvlOf(before);store.xp+=G.score;store.best[RK]=Math.max(store.best[RK]||0,c);store.rounds[RK]=(store.rounds[RK]||0)+1;save();const newL=lvlOf(store.xp);
  const wrong=G.hist.filter(h=>!h.ok);
- app.innerHTML=`<div class="screen" style="${cvars(sid)}">${hudTop()}<div class="res"><h2 style="font-size:30px;margin-top:14px">${G.lives<=0?'انتهت القلوب!':stars===3?'أداء أسطوري!':stars===2?'شغل رائع!':'بداية حلوة!'}</h2>
+ app.innerHTML=`<div class="screen" style="${cvars(sid)}">${hudTop()}<div class="res"><h2 style="font-size:30px;margin-top:14px">${G.lives<=0?'انتهت القلوب!':stars===3?'أداء أسطوري!':stars===2?'شغل رائع!':stars===0?'ما وصلنا ٧٠٪، نعيدها؟':'بداية حلوة!'}</h2><div class="gtag" style="background:${gcol(c/G.total)}">${Math.round(c/G.total*100)}٪ · ${grade(c/G.total)[3]}</div>
   <div class="stars">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<stars?'on':''}" style="animation-delay:${.3+i*.35}s" fill="${i<stars?'var(--sund)':'var(--line)'}">${STAR}</svg>`).join('')}</div>
   <div class="big"><span id="cnt">0</span></div><p style="margin:4px 0">نقطة · ${c} إجابات صحيحة من ${G.hist.length} · أطول سلسلة ${G.maxCombo}</p>
   <div class="rgain" id="rg"></div>
@@ -1349,10 +1349,10 @@ function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML=''
  const I=lvlInfo(store.xp),l=I.l,p=I.p,cr=rankOf(l);
  const steps=RANKS.map((R,i)=>{const fl=i===9?MAXL:i*3+3,lv=i<cr?fl:i===cr?l:i*3+1;return `<div class="rstep ${i<cr?'done':''} ${i===cr?'cur':''} ${i>cr?'lock':''}">${embImg(lv)}<b>${R[0]}</b><small>${i===9?'المستوى 30':`${i*3+1}–${i*3+3}`}</small></div>`}).join('');
  const accs=Object.entries(store.stat).filter(([k,v])=>v.t>=3).map(([k,v])=>[k,v.c/v.t,v.t,v.sid]);
- const strong=accs.slice().sort((a,b)=>b[1]-a[1]).slice(0,3),weak=accs.slice().sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<GOAL).slice(0,3);
+ const strong=accs.filter(x=>x[1]>=GOAL).sort((a,b)=>b[1]-a[1]).slice(0,3),weak=accs.slice().sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<GOAL).slice(0,3);
  const pct=x=>Math.round(x*100)+'٪';
  const secRows=Object.keys(SECS).map(sid=>{const s=store.sec[sid]||{c:0,t:0},a=s.t?s.c/s.t:0,b=store.best[sid]||0,st=starsOf(b/10);return `<div class="psec" style="${cvars(sid)}"><span class="pfl" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span><div class="pgrow"><b>${SECS[sid].name}</b><div class="prog"><i style="width:${a*100}%;${s.t?`background:${gcol(a)}`:''}"></i></div><small>${s.t?`دقة <b style="color:${gcol(a)}">${pct(a)}</b> من ${s.t} سؤال · ${store.rounds[sid]||0} جولات`:'لم تبدأ بعد'}</small></div><span class="pst">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" fill="${i<st?'var(--sund)':'#E8DDD8'}">${STAR}</svg>`).join('')}</span></div>`}).join('');
- const kindList=(arr,good)=>arr.length?arr.map(([k,a,t,sid])=>`<li style="${cvars(sid||'flex')}"><span class="dot"></span><b>${k}</b><span class="pp" style="background:${gcol(a)}22;color:${gcol(a)}">${pct(a)}</span></li>`).join(''):`<li class="empty">${good?'تحتاج أسئلة أكثر عشان تبان':'ما فيه نقاط ضعف واضحة حاليًا'}</li>`;
+ const kindList=(arr,good)=>arr.length?arr.map(([k,a,t,sid])=>`<li style="${cvars(sid||'flex')}"><span class="dot"></span><b>${k}</b><span class="pp" style="background:${gcol(a)}22;color:${gcol(a)}">${pct(a)}</span></li>`).join(''):`<li class="empty">${good?'ما فيه نوع وصل ٩٠٪ بعد':'ما فيه نقاط ضعف واضحة حاليًا'}</li>`;
  const badges=BADGES.map(([id,n,d])=>{const got=!!store.ach[id];return `<div class="bcell ${got?'got':''}" title="${d}">${badgeSVG(id,!got)}<b>${n}</b><small>${d}</small></div>`}).join('');
  app.innerHTML=`<div class="screen pscreen"><div class="row"><button class="icon-btn" id="back" aria-label="رجوع">${BACK}</button><h2 style="font-size:clamp(20px,3.4vh,28px)">إنجازاتي</h2><div class="ptabs"><button data-t="sum" class="${PTAB==='sum'?'on':''}">ملخص</button><button data-t="det" class="${PTAB==='det'?'on':''}">تفصيل</button></div><span class="spacer"></span>${muteBtn()}</div>
  <div class="pscroll">${PTAB==='det'?detailHTML():`
