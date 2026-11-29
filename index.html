@@ -484,6 +484,27 @@ html,body{height:100%;overflow:hidden}
 @media (max-height:520px){.estage{width:120px;height:124px}.cbox{padding:14px 20px}.cbox h2{font-size:22px}}
 .pscroll>*{min-width:0;flex-shrink:0}
 .wkbtn{display:inline-flex;align-items:center;gap:6px;margin:10px 0 4px;font-size:15px;padding:8px 16px;background:#F4AFC0}.wkbtn svg{width:18px;height:18px}
+
+.rgain{display:flex;align-items:center;gap:12px;width:min(440px,92%);margin:12px auto 0;background:#fff;border-radius:22px;padding:10px 16px;box-shadow:0 6px 20px rgba(90,60,90,.1);animation:popin .5s .5s backwards;text-align:start}
+.rgemb{width:62px;flex:none;transition:transform .3s}.rgain.lvup .rgemb{animation:embpop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes embpop{30%{transform:scale(1.35) rotate(-6deg);filter:brightness(1.4)}}
+.rgmid{flex:1;min-width:0;display:grid;gap:4px}.rgtop{display:flex;align-items:center;gap:6px}.rgtop b{font:800 17px var(--display)}.rglv{font-size:12px;color:var(--muted)}
+.rgplus{margin-inline-start:auto;background:linear-gradient(90deg,#F7DC8C,#F4AFC0);font:800 15px var(--display);padding:2px 10px;border-radius:99px;opacity:0;transform:translateY(8px) scale(.6)}
+.rgain.go .rgplus{animation:plusin .6s cubic-bezier(.2,1.6,.4,1) forwards}@keyframes plusin{to{opacity:1;transform:none}}
+.rgbar{position:relative;height:16px;border-radius:99px;background:#F3ECE8;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.06)}
+.rgbar i{position:absolute;inset:0 0 0 auto;border-radius:99px;background:linear-gradient(90deg,#F7DC8C,#F4AFC0 60%,#E2809B);transition:width .12s linear}
+.rgbar i:after{content:'';position:absolute;inset:2px 6px auto;height:5px;border-radius:99px;background:rgba(255,255,255,.55)}
+.rgsh{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.9) 50%,transparent 70%);background-size:250% 100%;background-position:160% 0;pointer-events:none}
+.rgain.lvup .rgsh{animation:shine .6s}.rgain.done .rgsh{animation:shine .9s .1s}
+.rgain.lvup .rgbar{animation:barflash .45s}@keyframes barflash{50%{box-shadow:0 0 0 4px #FFE9A8,0 0 18px #FFD54F}}
+.rgmid small{font:700 12px var(--display);color:var(--muted)}
+
+.accs{width:min(480px,96%);margin:10px auto 0;text-align:center}.accs h4{font:800 15px var(--display);color:var(--muted);margin:0 0 6px}
+.accrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.acc{width:76px;display:grid;justify-items:center;gap:1px;background:#fff;border-radius:18px;padding:8px 6px;box-shadow:0 4px 14px rgba(90,60,90,.1);opacity:0;transform:scale(.3) rotate(-10deg)}
+.acc.in{animation:accin .6s cubic-bezier(.2,1.7,.4,1) forwards}@keyframes accin{to{opacity:1;transform:none}}
+.acc .emb,.acc .bdg,.acc svg{width:54px;height:54px}.acc b{font:800 13px var(--display)}.acc small{font-size:11px;color:var(--muted);line-height:1.2}
+.acc.lv{background:linear-gradient(160deg,#FFF8E6,#FDEAF0)}
 </style>
 
 <svg class="wash" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -1147,7 +1168,7 @@ function startTest(k){clearT();beginPlay();sheetHost.innerHTML='';rnd=mulberry(7
 
 /* ---------- round ---------- */
 const QTIME=45;
-function startRound(sid,pool,rkey,title){beginPlay();G={mode:'round',sid,pool,mix:!!(pool&&pool[0]&&pool[0][2]),rkey:rkey||sid,title,i:0,total:rkey==='weak'?12:10,lives:3,score:0,combo:0,maxCombo:0,correct:0,used:new Set(),hist:[]};nextQ()}
+function startRound(sid,pool,rkey,title){beginPlay();G={mode:'round',sid,pool,mix:!!(pool&&pool[0]&&pool[0][2]),rkey:rkey||sid,title,i:0,total:rkey==='weak'?20:10,lives:3,score:0,combo:0,maxCombo:0,correct:0,used:new Set(),hist:[]};nextQ()}
 function nextQ(){clearT();sheetHost.innerHTML='';
  if(G.mode==='round'&&(G.i>=G.total||G.lives<=0))return endRound();
  G.q=makeQ(G.sid,G.used,G.pool);if(G.mix)G.sid=G.q.sid;G.locked=false;renderPlay()}
@@ -1169,7 +1190,7 @@ function answer(j){if(!G||G.locked)return;G.locked=true;cancelAnimationFrame(T.r
  if(G.mode==='blitz'){G.answered++;track(q,ok);if(ok){G.bc=(G.bc||0)+1;store.bestCombo=Math.max(store.bestCombo,G.bc)}else G.bc=0;if(ok){G.correct++;SFX.ok(Math.min(G.correct,6));setBuddy('cheer',G.correct%5===0?pickOne(PH.ok):null,650)}else{SFX.bad();setBuddy('oops',null,800)}flashBg(ok);$('#sc').textContent=G.correct;later(()=>{if(G&&G.mode==='blitz'&&G.left>0){G.q=makeQ(pickOne(['math','flex']),G.used,BLITZ);G.locked=false;renderPlay()}},ok?380:900);return}
  const el=(performance.now()-G.t0)/1000;
  G.hist.push({q,j,ok});track(q,ok);
- if(ok){G.correct++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);if(G.combo>store.bestCombo){store.bestCombo=G.combo;save();if(G.combo===5||G.combo===10)later(checkProgress,1200)}const mult=Math.min(4,1+Math.floor((G.combo-1)/2)),bonus=Math.max(0,Math.floor((QTIME-el)/5)),pts=(10+bonus)*mult;G.score+=pts;
+ if(ok){G.correct++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);if(G.combo>store.bestCombo){store.bestCombo=G.combo;save()}const mult=Math.min(4,1+Math.floor((G.combo-1)/2)),bonus=Math.max(0,Math.floor((QTIME-el)/5)),pts=(10+bonus)*mult;G.score+=pts;
   SFX.ok(G.combo);setBuddy('cheer',G.combo>=3?`سلسلة ${G.combo}! لا توقفين`:pickOne(PH.ok));const b=btns[j];b.insertAdjacentHTML('beforeend',`<span class="pts">+${pts}${mult>1?` ×${mult}`:''}</span>`);burst(b,G.combo>=3?40:22)}
  else{G.combo=0;G.lives--;SFX.bad();setBuddy('oops',j<0?'خلص الوقت! عادي':pickOne(PH.bad));later(()=>{const h=$('#ht'+G.lives);if(h)h.classList.add('lost');SFX.lose()},250)}
  const c=$('#combo');if(c){c.textContent='سلسلة ×'+G.combo;c.classList.toggle('on',G.combo>=2)}$('#sc').textContent=G.score;
@@ -1186,24 +1207,45 @@ function endRound(){clearT();sheetHost.innerHTML='';const sid=G.sid,RK=G.rkey,RP
  app.innerHTML=`<div class="screen" style="${cvars(sid)}">${hudTop()}<div class="res"><h2 style="font-size:30px;margin-top:14px">${G.lives<=0?'انتهت القلوب!':stars===3?'أداء أسطوري!':stars===2?'شغل رائع!':'بداية حلوة!'}</h2>
   <div class="stars">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<stars?'on':''}" style="animation-delay:${.3+i*.35}s" fill="${i<stars?'var(--sund)':'var(--line)'}">${STAR}</svg>`).join('')}</div>
   <div class="big"><span id="cnt">0</span></div><p style="margin:4px 0">نقطة · ${c} إجابات صحيحة من ${G.hist.length} · أطول سلسلة ${G.maxCombo}</p>
-  <div class="xpbar"><i id="xpb" style="width:${lvlInfo(before).p*100}%"></i></div><p class="lead" id="lvlmsg">${newL>oldL?'':`المستوى ${newL}: ${lvlName(newL)}`}</p>
+  <div class="rgain" id="rg"></div>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="again">جولة جديدة</button><button class="btn ghost" id="home">الخريطة</button></div></div>
   ${wrong.length?`<div class="panel"><h3>راجعي اللي فاتك</h3>${wrong.map(h=>`<div class="rv"><p><b>${h.q.prompt}</b></p><p>الصحيح: <b style="color:var(--good)">${h.q.opts[h.q.ans].includes('<svg')?'(شكل)':h.q.opts[h.q.ans]}</b></p><p style="color:var(--muted)">${h.q.exp}</p></div>`).join('')}</div>`:''}</div>`;
  $('#again').onclick=()=>{SFX.tap();startRound(sid,RP,RK,RT)};$('#home').onclick=()=>{SFX.tap();home()};bindMute();
- countUp($('#cnt'),G.score);later(()=>{$('#xpb').style.width=(newL>oldL?100:lvlInfo(store.xp).p*100)+'%'},300);
+ countUp($('#cnt'),G.score);rankGain($('#rg'),before,store.xp,1500);starDings(stars);
  buddy.style.bottom='';setBuddy(stars?'celebrate':'wave',stars?'فخورة فيك!':'جولة ثانية؟ أنتِ قدها!');if(stars)later(()=>{SFX.win();burst(null,80)},400);
- if(newL>oldL)later(()=>queueLevel(newL),1700);later(checkProgress,newL>oldL?1800:1500);if(newL>oldL)later(()=>{$('#lvlmsg').innerHTML=`<b style="color:var(--c2d);font-family:var(--display);font-size:22px">ترقّيتِ إلى المستوى ${newL}: ${lvlName(newL)}!</b>`;$('#xpb').style.width=lvlInfo(store.xp).p*100+'%'},1500);
+ 
  G=null;scrollTo(0,0)}
-function countUp(el,to){const t0=performance.now(),d=1100;const f=n=>{const p=Math.min(1,(n-t0)/d);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function rankGain(host,before,after,delay=900){if(!host)return;const gain=after-before;let I=lvlInfo(before);
+ host.innerHTML=`<div class="rgemb" id="rgE">${embImg(I.l)}</div><div class="rgmid"><div class="rgtop"><b id="rgN">${lvlName(I.l)}</b><span class="rglv" id="rgL">مستوى ${I.l}</span><span class="rgplus">+${gain}</span></div><div class="rgbar"><i id="rgB" style="width:${I.p*100}%"></i><span class="rgsh"></span></div><small id="rgT">${I.l<MAXL?`${I.into} / ${I.need}`:'أعلى مستوى'}</small></div>`;
+ const B=host.querySelector('#rgB'),T=host.querySelector('#rgT');let cur=before,ups=[];if(gain<=0){later(()=>finishSession(host),800);return}
+ later(()=>{host.classList.add('go');SFX.whoosh&&SFX.whoosh();const rate=Math.max(gain/1700,.04);let last=performance.now(),tk=0;
+  const step=n=>{const dt=n-last;last=n;cur=Math.min(after,cur+rate*dt*Math.max(1,(after-cur)/gain*1.6));const J=lvlInfo(Math.floor(cur));
+   if(J.l>I.l){B.style.width='100%';host.classList.remove('lvup');void host.offsetWidth;host.classList.add('lvup');tone(660,0,.12,'triangle',.12);tone(990,.1,.25,'triangle',.12);tone(1320,.22,.35,'sine',.1);burst(host.querySelector('#rgE'),40);
+    ups.push(J.l);I=J;later(()=>{host.querySelector('#rgE').innerHTML=embImg(J.l);host.querySelector('#rgN').textContent=lvlName(J.l);host.querySelector('#rgL').textContent='مستوى '+J.l;B.style.transition='none';B.style.width='0%';void B.offsetWidth;B.style.transition='';last=performance.now();requestAnimationFrame(step)},450);return}
+   B.style.width=(J.p*100)+'%';T.textContent=J.l<MAXL?`${J.into} / ${J.need}`:'أعلى مستوى';
+   if(n-tk>70){tk=n;tone(500+700*J.p,0,.04,'sine',.05)}
+   if(cur<after)requestAnimationFrame(step);else{tone(1050,0,.18,'triangle',.1);host.classList.add('done');later(()=>finishSession(host),500)}};
+  requestAnimationFrame(step)},delay)}
+function finishSession(host){const S=SESS||{t0:Date.now(),streak:0,lv:lvlOf(store.xp)};SESS=null;
+ BADGES.forEach(([id,n,d,f])=>{if(!store.ach[id]&&f())store.ach[id]=Date.now()});save();
+ const nb=BADGES.filter(([id])=>store.ach[id]>=S.t0),nl=lvlOf(store.xp),rk=rankOf(nl)>rankOf(S.lv),items=[];
+ if(nl>S.lv)items.push(`<div class="acc lv">${embImg(nl)}<b>${rk?'رتبة جديدة':'مستوى جديد'}</b><small>${lvlName(nl)}</small></div>`);
+ nb.forEach(([id,n])=>items.push(`<div class="acc">${badgeSVG(id)}<b>وسام</b><small>${n}</small></div>`));
+ if(S.streak>1)items.push(`<div class="acc st"><svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="#F2994A"/></svg><b>${S.streak} أيام</b><small>ورا بعض</small></div>`);
+ if(!items.length||!host)return;const box=document.createElement('div');box.className='accs';box.innerHTML=`<h4>إنجازات هذي الجولة</h4><div class="accrow">${items.join('')}</div>`;host.after(box);
+ box.querySelectorAll('.acc').forEach((a,i)=>later(()=>{a.classList.add('in');tone(784*Math.pow(1.12,i),0,.1,'triangle',.12);tone(1568*Math.pow(1.12,i),.06,.3,'sine',.07);burst(a,26)},250+i*420));
+ later(()=>{if(nl>S.lv)queueLevel(nl);nb.forEach(([id,n,d])=>CQ.push({t:'badge',id,n,d}));if(S.streak>1)queueStreak(S.streak);runCQ()},450+items.length*420+700)}
+function starDings(stars){for(let i=0;i<stars;i++)later(()=>{tone(880*Math.pow(1.26,i),0,.09,'triangle',.14);tone(1760*Math.pow(1.26,i),.05,.25,'sine',.08);playS('s_stars',.35)},300+i*350+250)}
+function countUp(el,to){const t0=performance.now(),d=1100;const f=n=>{const p=Math.min(1,(n-t0)/d);{const v=Math.round(to*(1-Math.pow(1-p,3)));if(v!==+el.textContent&&(n-(el._tk||0))>55){el._tk=n;tone(900+300*p,0,.025,'square',.03)}el.textContent=v}if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* ---------- blitz ---------- */
 const BLITZ=[[gSeq,4],[gWord,3],[gOddNum,2],[gMachine,2]];
 function startBlitz(){clearT();beginPlay();const SXP=store.xp;G={mode:'blitz',left:60,correct:0,answered:0,used:new Set()};G.q=makeQ('math',G.used,BLITZ);G.locked=false;renderPlay();
  T.iv=setInterval(()=>{if(!G||G.mode!=='blitz')return;G.left--;const b=$('#bt');if(b)b.textContent=G.left;if(G.left<=5&&G.left>0)SFX.tick();if(G.left<=0)endBlitz()},1000)}
-function endBlitz(){const sc=G.correct,ans=G.answered;clearT();showBuddy(true);const rec=sc>store.blitz,oL=lvlOf(store.xp);if(rec)store.blitz=sc;store.xp+=sc*8;save();const nL=lvlOf(store.xp);setTimeout(()=>{if(nL>oL)queueLevel(nL);checkProgress()},1500);
- app.innerHTML=`${hudTop()}<div class="res" style="--cd:var(--c2d)"><h2 style="font-size:30px;margin-top:14px">${rec?'رقم قياسي جديد!':'انتهى الوقت!'}</h2><div class="big" style="margin-top:16px"><span id="cnt">0</span></div><p>إجابة صحيحة من ${ans} · أفضل رقم لك: ${store.blitz} · +${sc*8} نقطة</p>
+function endBlitz(){const sc=G.correct,ans=G.answered;clearT();showBuddy(true);const rec=sc>store.blitz,bX=store.xp;if(rec)store.blitz=sc;store.xp+=sc*8;save();
+ app.innerHTML=`${hudTop()}<div class="res" style="--cd:var(--c2d)"><h2 style="font-size:30px;margin-top:14px">${rec?'رقم قياسي جديد!':'انتهى الوقت!'}</h2><div class="big" style="margin-top:16px"><span id="cnt">0</span></div><p>إجابة صحيحة من ${ans} · أفضل رقم لك: ${store.blitz}</p><div class="rgain" id="rg"></div>
   <div class="row" style="justify-content:center"><button class="btn" id="again">مرة ثانية</button><button class="btn ghost" id="home">الخريطة</button></div></div>`;
- $('#again').onclick=()=>{SFX.tap();startBlitz()};$('#home').onclick=()=>{SFX.tap();home()};bindMute();setBuddy(rec?'celebrate':sc?'cheer':'wave',rec?'رقم قياسي!':'مرة ثانية؟');countUp($('#cnt'),sc);if(rec){SFX.level();burst(null,120)}else SFX.win();G=null}
+ $('#again').onclick=()=>{SFX.tap();startBlitz()};$('#home').onclick=()=>{SFX.tap();home()};bindMute();setBuddy(rec?'celebrate':sc?'cheer':'wave',rec?'رقم قياسي!':'مرة ثانية؟');countUp($('#cnt'),sc);rankGain($('#rg'),bX,store.xp,1300);if(rec){SFX.level();burst(null,120)}else SFX.win();G=null}
 
 /* ---------- mock exam ---------- */
 function mockPicker(){clearT();G=null;showBuddy(true);setBuddy('wave','اختاري طول الاختبار');app.innerHTML=`${hudTop()}<div class="qhead" style="margin-top:16px"><div class="row"><button class="icon-btn" id="back" aria-label="رجوع">${BACK}</button><h2 style="font-size:28px">الاختبار التجريبي</h2></div></div>
@@ -1225,14 +1267,14 @@ function renderMock(){T.ids.forEach(clearTimeout);T.ids=[];showBuddy(true);if(!G
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{SFX.tap();G.res[G.i]=+b.dataset.j;app.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b))});
  $('#nx').onclick=()=>{SFX.tap();if(last)endMock();else{G.i++;renderMock()}};const pv=$('#pv');if(pv)pv.onclick=()=>{SFX.tap();G.i--;renderMock()};
  $('#back').onclick=()=>{$('#conf').innerHTML=`<div class="panel"><b>تبين تطلعين؟</b> إجاباتك في هذه المحاولة لن تُحفظ.<div class="row" style="margin-top:10px"><button class="btn" id="stay">أكمل</button><button class="btn ghost" id="leave">خروج</button></div></div>`;$('#stay').onclick=()=>$('#conf').innerHTML='';$('#leave').onclick=home};scrollTo(0,0)}
-function endMock(){clearT();const SL=lvlOf(G.startXP!=null?G.startXP:store.xp);G.list.forEach((q,j)=>track(q,G.res[j]===q.ans));const L=G.list,ok=L.map((q,j)=>G.res[j]===q.ans),sc=ok.filter(Boolean).length,n=L.length,pct=sc/n;const SL2=lvlOf(store.xp);store.xp+=sc*10;const wasTest=G.testId!=null,TID=G.testId;if(wasTest)store.tests[G.testId]=Math.max(store.tests[G.testId]||0,Math.round(pct*100));save();
+function endMock(){clearT();const SL=lvlOf(G.startXP!=null?G.startXP:store.xp);G.list.forEach((q,j)=>track(q,G.res[j]===q.ans));const L=G.list,ok=L.map((q,j)=>G.res[j]===q.ans),sc=ok.filter(Boolean).length,n=L.length,pct=sc/n;const bX=store.xp;store.xp+=sc*10;const wasTest=G.testId!=null,TID=G.testId;if(wasTest)store.tests[G.testId]=Math.max(store.tests[G.testId]||0,Math.round(pct*100));save();
  const per=Object.keys(SECS).map(sid=>{const idx=L.map((q,j)=>q.sid===sid?j:-1).filter(j=>j>=0);return {sid,n:idx.length,ok:idx.filter(j=>ok[j]).length}});const weak=per.slice().sort((a,b)=>a.ok/a.n-b.ok/b.n)[0];
  const wrong=L.map((q,j)=>({q,j})).filter(x=>!ok[x.j]).slice(0,30);
- app.innerHTML=`${hudTop()}<div class="res" style="--cd:var(--sund)"><h2 style="font-size:30px;margin-top:14px">${G.left<=0?'انتهى الوقت!':wasTest?`خلّصتِ الاختبار ${G.testId+1}!`:'خلّصتِ الاختبار!'}</h2><div class="big" style="margin-top:14px">${Math.round(pct*100)}٪</div><p>${sc} صحيحة من ${n} · +${sc*10} نقطة</p></div>
+ app.innerHTML=`${hudTop()}<div class="res" style="--cd:var(--sund)"><h2 style="font-size:30px;margin-top:14px">${G.left<=0?'انتهى الوقت!':wasTest?`خلّصتِ الاختبار ${G.testId+1}!`:'خلّصتِ الاختبار!'}</h2><div class="big" style="margin-top:14px">${Math.round(pct*100)}٪</div><p>${sc} صحيحة من ${n}</p><div class="rgain" id="rg"></div></div>
  <div class="panel"><h3>نتيجتك في كل محور</h3>${per.map(r=>`<div class="srow" style="${cvars(r.sid)}"><span>${SECS[r.sid].name}</span><div class="prog"><i style="width:${r.ok/r.n*100}%"></i></div><b>${r.ok}/${r.n}</b></div>`).join('')}${weak.ok<weak.n?`<p class="lead" style="margin-top:8px">ركّزي تدريبك القادم على جزيرة: <b>${SECS[weak.sid].name}</b></p>`:''}</div>
  ${wrong.length?`<div class="panel"><h3>مراجعة الأخطاء</h3>${wrong.map(({q,j})=>`<div class="rv"><p><b>${q.prompt}</b></p><p>الصحيح: <b style="color:var(--good)">${q.opts[q.ans].includes('<svg')?'(شكل)':q.opts[q.ans]}</b>${G.res[j]==null?' · لم تُجيبي':''}</p><p style="color:var(--muted)">${q.exp}</p></div>`).join('')}</div>`:''}
  <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="again" style="--cd:var(--sund)">${wasTest?'رجوع لخريطة الرحلة':'اختبار جديد'}</button><button class="btn ghost" id="home">الخريطة</button></div>`;
- showBuddy(true);setBuddy(pct>=.6?'celebrate':'wave',pct>=.6?'فخورة فيك!':'نراجع ونرجع أقوى!');$('#again').onclick=wasTest?()=>testsScreen(TID):mockPicker;$('#home').onclick=home;bindMute();if(pct>=.6){SFX.win();burst(null,90)}const nL2=lvlOf(store.xp);setTimeout(()=>{if(nL2>SL2)queueLevel(nL2);checkProgress()},1500);G=null;scrollTo(0,0)}
+ showBuddy(true);setBuddy(pct>=.6?'celebrate':'wave',pct>=.6?'فخورة فيك!':'نراجع ونرجع أقوى!');$('#again').onclick=wasTest?()=>testsScreen(TID):mockPicker;$('#home').onclick=home;bindMute();if(pct>=.6){SFX.win();burst(null,90)}rankGain($('#rg'),bX,store.xp,1200);G=null;scrollTo(0,0)}
 
 function fitStage(){const st=$('#stage');if(!st)return;const fw=st.querySelector('.figwrap'),ps=st.querySelector('.passage');const room=()=>innerHeight-st.getBoundingClientRect().top-(innerWidth<=760&&document.body.classList.contains('play')?96:12);
  if(ps)ps.style.maxHeight='';if(fw){fw.style.zoom=1;let z=1;while(st.scrollHeight>room()&&z>.42){z-=.05;fw.style.zoom=z}}
@@ -1240,7 +1282,7 @@ function fitStage(){const st=$('#stage');if(!st)return;const fw=st.querySelector
 addEventListener('resize',fitStage);
 /* ================= progression: stats, streak, badges, celebrations ================= */
 store.stat=store.stat||{};store.sec=store.sec||{};store.ach=store.ach||{};store.days=store.days||{last:'',streak:0,best:0};store.total=store.total||0;store.bestCombo=store.bestCombo||0;
-function track(q,ok){if(!q)return;const k=q.kind,s=q.sid;(store.stat[k]=store.stat[k]||{c:0,t:0,sid:s});store.stat[k].t++;if(ok)store.stat[k].c++;(store.sec[s]=store.sec[s]||{c:0,t:0});store.sec[s].t++;if(ok){store.sec[s].c++;store.total++}save();if(ok&&!(G&&(G.mode==='blitz'||G.mode==='mock')))setTimeout(checkProgress,900)}
+function track(q,ok){if(!q)return;const k=q.kind,s=q.sid;(store.stat[k]=store.stat[k]||{c:0,t:0,sid:s});store.stat[k].t++;if(ok)store.stat[k].c++;(store.sec[s]=store.sec[s]||{c:0,t:0});store.sec[s].t++;if(ok){store.sec[s].c++;store.total++}save()}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function touchDay(){const t=today(),D=store.days;if(D.last===t)return false;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();D.streak=D.last===ys?D.streak+1:1;D.best=Math.max(D.best||0,D.streak);D.last=t;save();return D.streak>1}
 const passedN=()=>Object.values(store.tests||{}).filter(v=>v>=50).length;
@@ -1281,14 +1323,15 @@ function showCeleb(c){const ov=document.createElement('div');ov.className='celeb
  setTimeout(()=>{playS('s_confetti',.55);burst(ov.querySelector('.cbox'),90);setTimeout(()=>burst(null,70),500)},250);
  const close=()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();cBusy=false;runCQ()},300)};ov.querySelector('#cok').onclick=()=>{SFX.tap();close()}}
 const later2=(f,ms)=>setTimeout(f,ms);
-function beginPlay(){if(touchDay())queueStreak(store.days.streak)}
+let SESS=null;function beginPlay(){if(SESS&&Date.now()-SESS.t0<3000)return;SESS={t0:Date.now(),streak:touchDay()?store.days.streak:0,lv:lvlOf(store.xp)}}
 
 let PTAB='sum';const KINDS={};
 function kindsOf(sid){if(!KINDS[sid]){const r0=rnd,set=new Set();try{GENS[sid].forEach(([g])=>{for(let i=0;i<6;i++){try{set.add(g().kind)}catch(e){}}})}finally{rnd=r0}KINDS[sid]=[...set]}return KINDS[sid]}
 function detailHTML(){return Object.keys(SECS).map(sid=>{const S=store.sec[sid]||{c:0,t:0};const ks=new Set(kindsOf(sid));Object.entries(store.stat).forEach(([k,v])=>{if(v.sid===sid)ks.add(k)});
- const rows=[...ks].map(k=>{const v=store.stat[k]||{c:0,t:0};return [k,v]}).sort((a,b)=>(b[1].t?1:0)-(a[1].t?1:0)||(a[1].t?a[1].c/a[1].t:0)-(b[1].t?b[1].c/b[1].t:0)).map(([k,v])=>{const a=v.t?v.c/v.t:0,cl=!v.t?'n':a>=.75?'g':a>=.5?'m':'w';return `<div class="drow ${cl}"><b>${k}</b><div class="dbar"><i style="width:${v.t?Math.max(a*100,4):0}%"></i></div><span class="dnum">${v.t?Math.round(a*100)+'٪':'—'}</span><small>${v.t?v.c+'/'+v.t:'لم تُجرَّب'}</small></div>`}).join('');
- return `<div class="pcard dsec" style="${cvars(sid)}"><h3><span class="pfl sm" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span>${SECS[sid].name}<small>${S.t?`دقة ${Math.round(S.c/S.t*100)}٪ · ${S.t} سؤال`:'لم تبدأ بعد'}</small></h3>${rows}</div>`}).join('')+`<div class="dleg"><span class="g">ممتاز ٧٥٪+</span><span class="m">متوسط ٥٠–٧٤٪</span><span class="w">يحتاج تدريب أقل من ٥٠٪</span><span>تشمل الجولات والاختبارات وتحدي الدقيقة</span></div>`}
-function weakList(){return Object.entries(store.stat).filter(([k,v])=>v.t>=3&&v.c/v.t<.75).map(([k,v])=>[k,v.c/v.t,v.sid]).sort((a,b)=>a[1]-b[1]).slice(0,5)}
+ const rows=[...ks].map(k=>{const v=store.stat[k]||{c:0,t:0};return [k,v]}).sort((a,b)=>(b[1].t?1:0)-(a[1].t?1:0)||(a[1].t?a[1].c/a[1].t:0)-(b[1].t?b[1].c/b[1].t:0)).map(([k,v])=>{const a=v.t?v.c/v.t:0,cl=!v.t?'n':a>=GOAL?'g':a>=.75?'m':'w';return `<div class="drow ${cl}"><b>${k}</b><div class="dbar"><i style="width:${v.t?Math.max(a*100,4):0}%"></i></div><span class="dnum">${v.t?Math.round(a*100)+'٪':'—'}</span><small>${v.t?v.c+'/'+v.t:'لم تُجرَّب'}</small></div>`}).join('');
+ return `<div class="pcard dsec" style="${cvars(sid)}"><h3><span class="pfl sm" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span>${SECS[sid].name}<small>${S.t?`دقة ${Math.round(S.c/S.t*100)}٪ · ${S.t} سؤال`:'لم تبدأ بعد'}</small></h3>${rows}</div>`}).join('')+`<div class="dleg"><span class="g">الهدف ٩٠٪+</span><span class="m">قريبة ٧٥–٨٩٪</span><span class="w">تحتاج تدريب أقل من ٧٥٪</span><span>تشمل الجولات والاختبارات وتحدي الدقيقة</span></div>`}
+const GOAL=.9;
+function weakList(){return Object.entries(store.stat).filter(([k,v])=>v.t>=3&&v.c/v.t<GOAL).map(([k,v])=>[k,v.c/v.t,v.sid]).sort((a,b)=>a[1]-b[1]).slice(0,5)}
 function genOfKind(k){const r0=rnd;try{for(const sid in GENS)for(const [g] of GENS[sid]){for(let i=0;i<6;i++){try{if(g().kind===k)return [g,sid]}catch(e){}}}}finally{rnd=r0}return null}
 function startWeak(){const W=weakList();const pool=W.map(([k,a,sid])=>{const x=genOfKind(k);return x?[x[0],1.3-a,x[1]]:null}).filter(Boolean);if(!pool.length){SFX.bad&&SFX.bad();return}
  startRound(pool[0][2],pool,'weak','تدريب نقاط الضعف')}
@@ -1297,7 +1340,7 @@ function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML=''
  const I=lvlInfo(store.xp),l=I.l,p=I.p,cr=rankOf(l);
  const steps=RANKS.map((R,i)=>{const fl=i===9?MAXL:i*3+3,lv=i<cr?fl:i===cr?l:i*3+1;return `<div class="rstep ${i<cr?'done':''} ${i===cr?'cur':''} ${i>cr?'lock':''}">${embImg(lv)}<b>${R[0]}</b><small>${i===9?'المستوى 30':`${i*3+1}–${i*3+3}`}</small></div>`}).join('');
  const accs=Object.entries(store.stat).filter(([k,v])=>v.t>=3).map(([k,v])=>[k,v.c/v.t,v.t,v.sid]);
- const strong=accs.slice().sort((a,b)=>b[1]-a[1]).slice(0,3),weak=accs.slice().sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<.75).slice(0,3);
+ const strong=accs.slice().sort((a,b)=>b[1]-a[1]).slice(0,3),weak=accs.slice().sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<GOAL).slice(0,3);
  const pct=x=>Math.round(x*100)+'٪';
  const secRows=Object.keys(SECS).map(sid=>{const s=store.sec[sid]||{c:0,t:0},a=s.t?s.c/s.t:0,b=store.best[sid]||0,st=b>=9?3:b>=7?2:b>=4?1:0;return `<div class="psec" style="${cvars(sid)}"><span class="pfl" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span><div class="pgrow"><b>${SECS[sid].name}</b><div class="prog"><i style="width:${a*100}%"></i></div><small>${s.t?`دقة ${pct(a)} من ${s.t} سؤال · ${store.rounds[sid]||0} جولات`:'لم تبدأ بعد'}</small></div><span class="pst">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" fill="${i<st?'var(--sund)':'#E8DDD8'}">${STAR}</svg>`).join('')}</span></div>`}).join('');
  const kindList=(arr,good)=>arr.length?arr.map(([k,a,t,sid])=>`<li style="${cvars(sid||'flex')}"><span class="dot"></span><b>${k}</b><span class="pp ${good?'g':'w'}">${pct(a)}</span></li>`).join(''):`<li class="empty">${good?'تحتاج أسئلة أكثر عشان تبان':'ما فيه نقاط ضعف واضحة حاليًا'}</li>`;
@@ -1308,7 +1351,7 @@ function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML=''
    <div class="xpbar"><i style="width:${p*100}%"></i></div><small>${store.xp} نقطة · ${l<MAXL?`باقي ${I.need-I.into} للمستوى التالي`:'أعلى مستوى!'}</small><div class="rpath">${steps}</div></div>
   <div class="pgrid">
    <div class="pcard"><h3>نقاط القوة</h3><ul class="klist">${kindList(strong,true)}</ul></div>
-   <div class="pcard"><h3>تحتاج تدريب</h3><ul class="klist">${kindList(weak,false)}</ul>${weak.length?`<button class="btn wkbtn" id="wkgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>اختبار مخصص لها</button><small style="display:block">12 سؤال من الأنواع اللي تحتاجها أكثر</small>`:`<small>تظهر بعد ما تحل 3 أسئلة أو أكثر من كل نوع</small>`}</div>
+   <div class="pcard"><h3>تحتاج تدريب</h3><ul class="klist">${kindList(weak,false)}</ul>${weak.length?`<button class="btn wkbtn" id="wkgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>اختبار مخصص لها</button><small style="display:block">20 سؤال من الأنواع اللي تحت ٩٠٪</small>`:`<small>تظهر بعد ما تحل 3 أسئلة أو أكثر من كل نوع</small>`}</div>
   </div>
   <div class="pcard"><h3>المحاور الأربعة</h3>${secRows}</div>
   <div class="pcard pstats"><div><b>${store.total}</b><small>إجابة صحيحة</small></div><div><b>${passedN()}/15</b><small>محطات الرحلة</small></div><div><b>${store.blitz||0}</b><small>أفضل تحدي دقيقة</small></div><div><b>${store.bestCombo}</b><small>أطول سلسلة</small></div></div>
