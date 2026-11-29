@@ -458,6 +458,31 @@ html,body{height:100%;overflow:hidden}
 .drow.g i{background:#7CC89A}.drow.m i{background:#F2C94C}.drow.w i{background:#EE8E9B}.drow.n{opacity:.5}
 .dnum{font:800 14px var(--display);text-align:center}.drow.g .dnum{color:#2E7D52}.drow.w .dnum{color:#B5424F}.drow small{color:var(--muted);font-size:11px;text-align:left}
 .dleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding:0 4px}.dleg span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px;background:#DDD}.dleg .g:before{background:#7CC89A}.dleg .m:before{background:#F2C94C}.dleg .w:before{background:#EE8E9B}.dleg span:last-child:before{display:none}
+
+.emb{display:block;width:100%;height:auto;overflow:visible}
+.bar-top .lvl{position:relative}.bar-top .lvl .hemb{position:absolute;inset-inline-start:2px;top:50%;width:34px;transform:translateY(-54%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+.bar-top .lvl .ring circle:first-child{fill:none}.lvn{font:600 11px var(--body);color:var(--muted);margin-inline-start:4px}
+.pltit{display:flex;align-items:center;gap:10px}.plemb{width:70px;flex:none;animation:floaty 3s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-4px)}}
+.rpath{display:flex;gap:6px;overflow-x:auto;padding:12px 4px 6px;margin-top:8px;scroll-snap-type:x mandatory}
+.rstep{flex:0 0 76px;display:grid;justify-items:center;gap:2px;text-align:center;scroll-snap-align:center;position:relative}
+.rstep .emb{width:62px}.rstep b{font-size:12px}.rstep small{font-size:10px;color:var(--muted)}
+.rstep.lock .emb{filter:grayscale(.9) opacity(.4)}.rstep.done .emb{filter:saturate(.85)}
+.rstep.cur .emb{width:76px;filter:drop-shadow(0 4px 10px rgba(242,169,76,.5));animation:floaty 2.4s ease-in-out infinite}.rstep.cur b{color:var(--c2d);font-weight:800}
+.rstep:not(:last-child):after{content:'';position:absolute;top:34px;inset-inline-end:-8px;width:10px;height:3px;border-radius:2px;background:#EADFDA}.rstep.done:after{background:#A8D5B5}
+.estage{position:relative;width:170px;height:176px;margin:6px auto 0}
+.estage .enew,.estage .eold{position:absolute;inset:0}
+.tierup .enew{animation:bspin 1s cubic-bezier(.3,1.4,.5,1)}
+.rankup .eold{animation:eold 1.3s forwards}.rankup .enew{opacity:0;animation:enew 1.1s 1.2s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes eold{0%{transform:scale(1)}40%{transform:scale(1.08) rotate(-4deg)}60%{transform:scale(1.1) rotate(4deg);filter:brightness(1.6)}100%{transform:scale(.2) rotate(30deg);opacity:0;filter:brightness(3)}}
+@keyframes enew{0%{opacity:0;transform:translateY(-80px) scale(.3)}60%{opacity:1;transform:translateY(6px) scale(1.12)}100%{opacity:1;transform:none}}
+.eshine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;-webkit-mask:radial-gradient(circle at 50% 54%,#000 52%,transparent 54%);mask:radial-gradient(circle at 50% 54%,#000 52%,transparent 54%);animation:shine 1.2s 2.2s ease-in-out}
+.tierup .eshine{animation-delay:.9s}
+@keyframes shine{to{background-position:-60% 0}}
+.rankup .cbox{min-width:min(360px,90vw)}.rankup .ctag{background:linear-gradient(90deg,#F7DC8C,#F4AFC0,#C6B2E2)}
+.cbox .clvl{width:44px;height:44px;font-size:22px;margin-top:-6px}
+@media (max-height:520px){.estage{width:120px;height:124px}.cbox{padding:14px 20px}.cbox h2{font-size:22px}}
+.pscroll>*{min-width:0;flex-shrink:0}
 </style>
 
 <svg class="wash" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -497,10 +522,31 @@ const BACK='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="
 let store={xp:0,best:{},rounds:{},blitz:0,muted:false,tests:{},queue:null,cycle:0};
 try{const s=JSON.parse(localStorage.getItem('amal-mawhiba-v2')||'null');if(s)store=Object.assign(store,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('amal-mawhiba-v2',JSON.stringify(store))}catch(e){}};
-const LEVELS=['مستكشفة','باحثة','مفكّرة','مبدعة','عبقرية','نجمة موهبة'];
-const PER=300;
-const lvlOf=xp=>Math.floor(xp/PER)+1;
-const lvlName=l=>LEVELS[Math.min(l-1,LEVELS.length-1)];
+const RANKS=[['بذرة','#C9A27E','#8B6A4E'],['برعم','#E0A878','#B0703F'],['وردة','#D9DEE6','#9AA3B2'],['فراشة','#F7DC8C','#D9A93A'],['قوس قزح','#C6E3F2','#9CC3E0'],['لؤلؤة','#FBE3EC','#E9A9C0'],['قمر','#D9CCF0','#9A7DCB'],['نجمة','#FFE3A8','#F2A94C'],['تاج','#F8C8C8','#D98282'],['أسطورة موهبة','#F4AFC0','#9A7DCB']];
+const MAXL=30,XPN=l=>100+15*l;
+function lvlInfo(xp){let l=1,x=xp;while(l<MAXL&&x>=XPN(l)){x-=XPN(l);l++}return {l,into:x,need:l<MAXL?XPN(l):1,p:l<MAXL?x/XPN(l):1}}
+const lvlOf=xp=>lvlInfo(xp).l;
+const rankOf=l=>Math.min(9,Math.floor((l-1)/3)),tierOf=l=>(l-1)%3+1;
+const TN=['','الأولى','الثانية','الثالثة'];
+const lvlName=l=>RANKS[rankOf(l)][0]+(l>=MAXL?'':' '+'١٢٣'[tierOf(l)-1]);
+const LEVELS=RANKS.map(r=>r[0]);
+const EMB_ICON=['<ellipse cx="50" cy="58" rx="9" ry="12" fill="#8B5E3C"/><path d="M50 46c4-10 14-12 16-10-2 8-10 12-16 10z" fill="#7CC89A"/>',
+'<path d="M50 72V50" stroke="#4E9A6A" stroke-width="5" stroke-linecap="round"/><path d="M50 54c-4-12-16-14-20-10 4 10 14 12 20 10zM50 50c4-12 16-14 20-10-4 10-14 12-20 10z" fill="#7CC89A"/>',
+'<g fill="#F4AFC0">'+[0,72,144,216,288].map(a=>`<circle cx="${50+11*Math.cos((a-90)*Math.PI/180)}" cy="${56+11*Math.sin((a-90)*Math.PI/180)}" r="9"/>`).join('')+'</g><circle cx="50" cy="56" r="7" fill="#F7DC8C"/>',
+'<path d="M50 56c-6-14-24-16-24-4s14 10 24 4zM50 56c6-14 24-16 24-4s-14 10-24 4zM50 58c-4 8-18 14-18 6s10-8 18-6zM50 58c4 8 18 14 18 6s-10-8-18-6z" fill="#F4AFC0" stroke="#C6B2E2" stroke-width="2"/><rect x="48" y="46" width="4" height="22" rx="2" fill="#6B5070"/>',
+'<path d="M28 64a22 22 0 0 1 44 0" fill="none" stroke="#F4AFC0" stroke-width="5"/><path d="M33 64a17 17 0 0 1 34 0" fill="none" stroke="#F7DC8C" stroke-width="5"/><path d="M38 64a12 12 0 0 1 24 0" fill="none" stroke="#A8D5B5" stroke-width="5"/><ellipse cx="30" cy="66" rx="7" ry="4" fill="#fff"/><ellipse cx="70" cy="66" rx="7" ry="4" fill="#fff"/>',
+'<path d="M30 62a20 14 0 0 1 40 0z" fill="#F8D4E0" stroke="#E9A9C0" stroke-width="2"/><circle cx="50" cy="54" r="9" fill="#fff"/><circle cx="47" cy="51" r="3" fill="#FFF7FA" opacity=".9"/>',
+'<path d="M58 40a18 18 0 1 0 0 32 14 14 0 1 1 0-32z" fill="#FFF6D6"/><circle cx="66" cy="48" r="2" fill="#fff"/><circle cx="62" cy="62" r="1.6" fill="#fff"/>',
+'<path d="M50 38l5 11 12 1.5-9 8 2.7 12L50 64.5 39.3 70.5 42 58.5l-9-8L45 49z" fill="#FFF3B0" stroke="#F2A94C" stroke-width="2.4" stroke-linejoin="round"/>',
+'<path d="M32 66l3-20 8 8 7-12 7 12 8-8 3 20z" fill="#FFE3A8" stroke="#D98282" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50" cy="56" r="3.5" fill="#E2809B"/><circle cx="40" cy="60" r="2.5" fill="#9CC3E0"/><circle cx="60" cy="60" r="2.5" fill="#A8D5B5"/>',
+'<path d="M50 38l4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1z" fill="#FFF3B0" stroke="#F2A94C" stroke-width="1.6"/><g fill="#fff">'+[0,60,120,180,240,300].map(a=>`<ellipse cx="${50+9*Math.cos(a*Math.PI/180)}" cy="${66+9*Math.sin(a*Math.PI/180)}" rx="6" ry="6" opacity=".95"/>`).join('')+'</g><circle cx="50" cy="66" r="5" fill="#F7DC8C"/>'];
+function emblemSVG(l,cls=''){const r=rankOf(l),[nm,c1,c2]=RANKS[r],t=l>=MAXL?0:tierOf(l),id='e'+r+Math.random().toString(36).slice(2,6);
+ const wings=r>=2?`<g fill="${c1}" stroke="${c2}" stroke-width="2.2" stroke-linejoin="round">${[0,1].map(f=>`<path transform="${f?'translate(100 0) scale(-1 1)':''}" d="M26 46c-${8+r*1.6} -${4+r} -${14+r*1.8} ${2+r*.4} -${16+r*1.6} ${12+r*.6} ${6} -2 ${10} 0 ${16} 4 -${6} 2 -${8} 6 -${8} 10 ${6} -2 ${12} 0 ${16} 2z"/>`).join('')}</g>`:'';
+ const crown=r>=8?`<path d="M38 22l3-10 5 6 4-9 4 9 5-6 3 10z" fill="#FFE3A8" stroke="#D9A93A" stroke-width="2" stroke-linejoin="round"/>`:r>=3?`<path d="M50 12l2.6 5.4 6 .8-4.3 4.1 1 5.9L50 25.4l-5.3 2.8 1-5.9-4.3-4.1 6-.8z" fill="#FFE9A8" stroke="#E0B040" stroke-width="1.4"/>`:'';
+ const glow=r>=9?`<circle cx="50" cy="56" r="46" fill="url(#g${id})"/>`:'';
+ const pips=t?`<g>${[1,2,3].map(i=>`<path transform="translate(${50+(i-2)*13-6} 90) scale(.5)" d="M12 2l2.6 6 6.4.6-4.8 4.3 1.4 6.3L12 16l-5.6 3.2 1.4-6.3L3 8.6 9.4 8z" fill="${i<=t?'#FFD54F':'#fff'}" stroke="${i<=t?'#E0A020':'#D8CCD0'}" stroke-width="2"/>`).join('')}</g>`:'';
+ return `<svg viewBox="0 0 100 104" class="emb ${cls}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><radialGradient id="g${id}"><stop offset=".5" stop-color="#FFF3B0" stop-opacity=".8"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/></radialGradient></defs>${glow}${wings}<path d="M50 20c10 6 20 8 28 8 0 30-8 48-28 58-20-10-28-28-28-58 8 0 18-2 28-8z" fill="#fff"/><path d="M50 25c9 5 17 7 24 7-1 26-8 41-24 50-16-9-23-24-24-50 7 0 15-2 24-7z" fill="url(#${id})" stroke="${c2}" stroke-width="2"/><path d="M50 29c7 4 13 6 19 6-.6 8-2 14-4 19-9-4-21-6-30-4-1-5-2-9-2-15 6 0 11-2 17-6z" fill="#fff" opacity=".28"/>${EMB_ICON[r]}${crown}${pips}</svg>`}
+const embImg=(l,cls='')=>emblemSVG(l,cls);
 
 /* ================= sound ================= */
 let AC=null;
@@ -944,8 +990,8 @@ function makeQ(sid,used,pool){const list=pool||GENS[sid];const tot=list.reduce((
 /* ================= screens ================= */
 const app=$('#app'),sheetHost=$('#sheetHost');
 let G=null;
-function hudTop(){const l=lvlOf(store.xp),p=(store.xp%PER)/PER,C=2*Math.PI*16;
- return `<div class="bar-top"><button class="lvl" id="lvlbtn" aria-label="إنجازاتي"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="var(--paper)" stroke="var(--line)" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--c2d)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 20 20)"/><text x="20" y="25" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" font-family="var(--display)">${l}</text></svg><div><b>${lvlName(l)}</b><small>${store.xp} نقطة · ${PER-store.xp%PER} للمستوى التالي</small></div>${store.days&&store.days.streak>1?`<span class="fl"><svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="#F2994A"/></svg>${store.days.streak}</span>`:''}</button><span class="spacer"></span>${muteBtn()}</div>`}
+function hudTop(){const I=lvlInfo(store.xp),l=I.l,p=I.p,C=2*Math.PI*16;
+ return `<div class="bar-top"><button class="lvl" id="lvlbtn" aria-label="إنجازاتي"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="var(--paper)" stroke="var(--line)" stroke-width="5"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--c2d)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 20 20)"/></svg><span class="hemb">${embImg(l)}</span><div><b>${lvlName(l)} <span class="lvn">مستوى ${l}</span></b><small>${l<MAXL?`${I.need-I.into} نقطة للمستوى التالي`:'أعلى مستوى!'}</small></div>${store.days&&store.days.streak>1?`<span class="fl"><svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="#F2994A"/></svg>${store.days.streak}</span>`:''}</button><span class="spacer"></span>${muteBtn()}</div>`}
 const muteBtn=()=>`${(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?`<button class="icon-btn" id="fsbtn" aria-label="ملء الشاشة">${fsIcon()}</button>`:''}<button class="icon-btn" id="music" aria-label="${store.musicOff?'تشغيل الموسيقى':'إيقاف الموسيقى'}" style="opacity:${store.musicOff?.45:1}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>${store.musicOff?'<path d="M3 3l18 18"/>':''}</svg></button><button class="icon-btn" id="mute" aria-label="${store.muted?'تشغيل الصوت':'كتم الصوت'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/>${store.muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>'}</svg></button>`;
 function bindMute(){const lb=$('#lvlbtn');if(lb)lb.onclick=()=>{SFX.tap();progressScreen()};const fb=$('#fsbtn');if(fb)fb.onclick=toggleFull;const m=$('#mute'),mu=$('#music');const redo=()=>{const tmp=document.createElement('div');tmp.innerHTML=muteBtn();const ofb=$('#fsbtn');m.replaceWith(...tmp.children);mu.remove();if(ofb)ofb.remove();bindMute()};if(m)m.onclick=()=>{store.muted=!store.muted;save();store.muted?stopMusic():(loadSounds(),startMusic());redo();SFX.tap()};if(mu)mu.onclick=()=>{store.musicOff=!store.musicOff;save();store.musicOff?stopMusic():(loadSounds(),startMusic());redo()}}
 function blobSVG(col,seed){return `<svg class="bg" viewBox="0 0 120 120"><g filter="url(#wc)"><path d="M60 8 C ${88+seed} 8 112 ${30-seed} 110 60 C 108 ${92+seed} 86 112 58 110 C 28 108 8 ${88-seed} 10 58 C 12 30 ${32-seed} 8 60 8Z" fill="${col}"/></g><path d="M60 14 C 86 14 106 34 104 60" fill="none" stroke="var(--paper)" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg>`}
@@ -1139,13 +1185,13 @@ function endRound(){clearT();sheetHost.innerHTML='';const sid=G.sid,RK=G.rkey,RP
  app.innerHTML=`<div class="screen" style="${cvars(sid)}">${hudTop()}<div class="res"><h2 style="font-size:30px;margin-top:14px">${G.lives<=0?'انتهت القلوب!':stars===3?'أداء أسطوري!':stars===2?'شغل رائع!':'بداية حلوة!'}</h2>
   <div class="stars">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<stars?'on':''}" style="animation-delay:${.3+i*.35}s" fill="${i<stars?'var(--sund)':'var(--line)'}">${STAR}</svg>`).join('')}</div>
   <div class="big"><span id="cnt">0</span></div><p style="margin:4px 0">نقطة · ${c} إجابات صحيحة من ${G.hist.length} · أطول سلسلة ${G.maxCombo}</p>
-  <div class="xpbar"><i id="xpb" style="width:${(before%PER)/PER*100}%"></i></div><p class="lead" id="lvlmsg">${newL>oldL?'':`المستوى ${newL}: ${lvlName(newL)}`}</p>
+  <div class="xpbar"><i id="xpb" style="width:${lvlInfo(before).p*100}%"></i></div><p class="lead" id="lvlmsg">${newL>oldL?'':`المستوى ${newL}: ${lvlName(newL)}`}</p>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="again">جولة جديدة</button><button class="btn ghost" id="home">الخريطة</button></div></div>
   ${wrong.length?`<div class="panel"><h3>راجعي اللي فاتك</h3>${wrong.map(h=>`<div class="rv"><p><b>${h.q.prompt}</b></p><p>الصحيح: <b style="color:var(--good)">${h.q.opts[h.q.ans].includes('<svg')?'(شكل)':h.q.opts[h.q.ans]}</b></p><p style="color:var(--muted)">${h.q.exp}</p></div>`).join('')}</div>`:''}</div>`;
  $('#again').onclick=()=>{SFX.tap();startRound(sid,RP,RK,RT)};$('#home').onclick=()=>{SFX.tap();home()};bindMute();
- countUp($('#cnt'),G.score);later(()=>{$('#xpb').style.width=(newL>oldL?100:(store.xp%PER)/PER*100)+'%'},300);
+ countUp($('#cnt'),G.score);later(()=>{$('#xpb').style.width=(newL>oldL?100:lvlInfo(store.xp).p*100)+'%'},300);
  buddy.style.bottom='';setBuddy(stars?'celebrate':'wave',stars?'فخورة فيك!':'جولة ثانية؟ أنتِ قدها!');if(stars)later(()=>{SFX.win();burst(null,80)},400);
- if(newL>oldL)later(()=>queueLevel(newL),1700);later(checkProgress,newL>oldL?1800:1500);if(newL>oldL)later(()=>{$('#lvlmsg').innerHTML=`<b style="color:var(--c2d);font-family:var(--display);font-size:22px">ترقّيتِ إلى المستوى ${newL}: ${lvlName(newL)}!</b>`;$('#xpb').style.width=(store.xp%PER)/PER*100+'%'},1500);
+ if(newL>oldL)later(()=>queueLevel(newL),1700);later(checkProgress,newL>oldL?1800:1500);if(newL>oldL)later(()=>{$('#lvlmsg').innerHTML=`<b style="color:var(--c2d);font-family:var(--display);font-size:22px">ترقّيتِ إلى المستوى ${newL}: ${lvlName(newL)}!</b>`;$('#xpb').style.width=lvlInfo(store.xp).p*100+'%'},1500);
  G=null;scrollTo(0,0)}
 function countUp(el,to){const t0=performance.now(),d=1100;const f=n=>{const p=Math.min(1,(n-t0)/d);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
@@ -1212,7 +1258,7 @@ const BADGES=[
  ['c100','جرّة النجوم','100 إجابة صحيحة',()=>store.total>=100],
  ['d3','3 أيام','تدرّبت 3 أيام ورا بعض',()=>(store.days.best||0)>=3],
  ['d7','أسبوع كامل','تدرّبت 7 أيام ورا بعض',()=>(store.days.best||0)>=7],
- ['top','نجمة موهبة','وصلت آخر مستوى',()=>lvlOf(store.xp)>=6]];
+ ['top','نجمة موهبة','وصلت المستوى 30',()=>lvlOf(store.xp)>=MAXL]];
 const BADGE_ICON={first:'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z" fill="#F2C94C"/>',combo5:'<path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z" fill="#F2994A"/><text x="12" y="17" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">5</text>',combo10:'<path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="#EB5757"/><text x="12" y="17.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">10</text>',
  st1:'<path d="M7 20h10M12 20V5l6 3-6 3" stroke="#62AE7C" stroke-width="2" fill="#F4AFC0" stroke-linejoin="round"/>',st5:'<path d="M4 18c3-6 6 2 9-4s5-2 7-6" stroke="#E9BE52" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="4" cy="18" r="1.8" fill="#9CC3E0"/><circle cx="9" cy="15" r="1.8" fill="#9CC3E0"/><circle cx="13" cy="14" r="1.8" fill="#9CC3E0"/><circle cx="17" cy="10" r="1.8" fill="#9CC3E0"/><circle cx="20" cy="8" r="1.8" fill="#9CC3E0"/>',st15:'<path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M10 14h4v3h-4zM8 20h8" fill="#F2C94C" stroke="#C99A2E" stroke-width="1.4" stroke-linejoin="round"/>',
  blitz20:'<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#F2C94C" stroke="#C99A2E" stroke-width="1"/>',c100:'<path d="M7 8h10v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="#C6E3F2" stroke="#5E9AC8" stroke-width="1.2"/><path d="M8 5h8v3H8z" fill="#E2809B"/><path d="M12 11l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="#F2C94C"/>',d3:'<circle cx="12" cy="10" r="4" fill="#F7DC8C"/><path d="M12 3v2M12 15v2M5 10h2M17 10h2M7 5l1.4 1.4M15.6 13.6 17 15M7 15l1.4-1.4M15.6 6.4 17 5" stroke="#E9BE52" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="20" r="1.2" fill="#E2809B"/><circle cx="12" cy="20" r="1.2" fill="#E2809B"/><circle cx="15" cy="20" r="1.2" fill="#E2809B"/>',d7:'<path d="M3 15a9 9 0 0 1 18 0" stroke="#E2809B" stroke-width="2" fill="none"/><path d="M5.5 15a6.5 6.5 0 0 1 13 0" stroke="#F2C94C" stroke-width="2" fill="none"/><path d="M8 15a4 4 0 0 1 8 0" stroke="#62AE7C" stroke-width="2" fill="none"/><rect x="8" y="16" width="8" height="6" rx="1" fill="#fff" stroke="#9A7DCB"/>',top:'<path d="M4 17l2-9 4 4 2-6 2 6 4-4 2 9z" fill="#F2C94C" stroke="#C99A2E" stroke-width="1.2" stroke-linejoin="round"/><rect x="4" y="17" width="16" height="3" rx="1" fill="#E9BE52"/>'};
@@ -1226,9 +1272,11 @@ function runCQ(){if(cBusy||!CQ.length)return;cBusy=true;const c=CQ.shift();showC
 function showCeleb(c){const ov=document.createElement('div');ov.className='celeb';ov.dir='rtl';
  const rays=`<div class="rays"></div>`;
  if(c.t==='badge'){ov.innerHTML=`${rays}<div class="cbox"><div class="ctag">وسام جديد!</div><div class="cbadge">${badgeSVG(c.id)}</div><h2>${c.n}</h2><p>${c.d}</p><button class="btn" id="cok">كفو!</button></div>`;playS('s_badge',.75)||SFX.level();later2(()=>playS('v_badge',.95),600)}
- else if(c.t==='level'){ov.innerHTML=`${rays}<div class="cbox"><div class="ctag">مستوى جديد!</div><div class="camal"><div class="spr" id="cspr"></div></div><div class="clvl">${c.l}</div><h2>${lvlName(c.l)}</h2><p>${c.l<6?`باقي ${PER} نقطة على المستوى ${c.l+1}: ${lvlName(c.l+1)}`:'وصلتِ أعلى مستوى!'}</p><button class="btn" id="cok">يا سلام!</button></div>`;playS('s_lvlup',.8)||SFX.level();later2(()=>playS('v_lvlup',.95),900)}
+ else if(c.t==='level'){const rk=tierOf(c.l)===1||c.l>=MAXL,pl=c.l-1;ov.classList.add(rk?'rankup':'tierup');
+  ov.innerHTML=`${rays}<div class="cbox"><div class="ctag">${rk?'رتبة جديدة!':'مستوى جديد!'}</div><div class="estage">${rk&&pl>=1?`<div class="eold">${embImg(pl)}</div>`:''}<div class="enew">${embImg(c.l)}</div><div class="eshine"></div></div><div class="clvl">${c.l}</div><h2>${lvlName(c.l)}</h2><p>${c.l<MAXL?(rk?`وصلتِ رتبة ${RANKS[rankOf(c.l)][0]}! الرتبة الجاية: ${RANKS[Math.min(9,rankOf(c.l)+1)][0]}`:`باقي ${XPN(c.l)} نقطة على المستوى ${c.l+1}`):'وصلتِ أعلى رتبة: أسطورة موهبة!'}</p><button class="btn" id="cok">${rk?'واااو!':'يا سلام!'}</button></div>`;
+  playS('s_lvlup',.8)||SFX.level();if(rk){setTimeout(()=>{SFX.whoosh&&SFX.whoosh()},700);setTimeout(()=>{playS('s_badge',.7);burst(ov.querySelector('.enew'),120)},1500)}later2(()=>playS('v_lvlup',.95),rk?1900:900)}
  else {ov.innerHTML=`${rays}<div class="cbox"><div class="ctag">تدريب متواصل!</div><div class="cflame"><svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="#F2994A"/><path d="M12 11c1 1.5 2.5 2.5 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.2.6-1.8 1.2-2.3 0 1 .5 1.6 1 1.6 0-1.6-.5-2.6.3-3.8z" fill="#F7DC8C"/></svg><b>${c.n}</b></div><h2>${c.n} أيام ورا بعض</h2><p>كمّلي بكرة عشان تكبر الشعلة!</p><button class="btn" id="cok">يلا!</button></div>`;playS('s_streak',.75)||SFX.ok(3);later2(()=>playS('v_streak',.95),500)}
- document.body.appendChild(ov);if(c.t==='level'){const s=new Sprite(ov.querySelector('#cspr'));s.play('celebrate')}
+ document.body.appendChild(ov);
  setTimeout(()=>{playS('s_confetti',.55);burst(ov.querySelector('.cbox'),90);setTimeout(()=>burst(null,70),500)},250);
  const close=()=>{ov.classList.add('out');setTimeout(()=>{ov.remove();cBusy=false;runCQ()},300)};ov.querySelector('#cok').onclick=()=>{SFX.tap();close()}}
 const later2=(f,ms)=>setTimeout(f,ms);
@@ -1241,8 +1289,8 @@ function detailHTML(){return Object.keys(SECS).map(sid=>{const S=store.sec[sid]|
  return `<div class="pcard dsec" style="${cvars(sid)}"><h3><span class="pfl sm" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span>${SECS[sid].name}<small>${S.t?`دقة ${Math.round(S.c/S.t*100)}٪ · ${S.t} سؤال`:'لم تبدأ بعد'}</small></h3>${rows}</div>`}).join('')+`<div class="dleg"><span class="g">ممتاز ٧٥٪+</span><span class="m">متوسط ٥٠–٧٤٪</span><span class="w">يحتاج تدريب أقل من ٥٠٪</span><span>تشمل الجولات والاختبارات وتحدي الدقيقة</span></div>`}
 /* ---------- progress page ---------- */
 function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML='';showBuddy(false);if(!progressScreen.k){progressScreen.k=1;playS('s_open',.6)}
- const l=lvlOf(store.xp),p=(store.xp%PER)/PER;
- const steps=LEVELS.map((n,i)=>`<div class="lstep ${i+1<l?'done':''} ${i+1===l?'cur':''}"><span>${i+1}</span><b>${n}</b></div>`).join('');
+ const I=lvlInfo(store.xp),l=I.l,p=I.p,cr=rankOf(l);
+ const steps=RANKS.map((R,i)=>{const fl=i===9?MAXL:i*3+3,lv=i<cr?fl:i===cr?l:i*3+1;return `<div class="rstep ${i<cr?'done':''} ${i===cr?'cur':''} ${i>cr?'lock':''}">${embImg(lv)}<b>${R[0]}</b><small>${i===9?'المستوى 30':`${i*3+1}–${i*3+3}`}</small></div>`}).join('');
  const accs=Object.entries(store.stat).filter(([k,v])=>v.t>=3).map(([k,v])=>[k,v.c/v.t,v.t,v.sid]);
  const strong=accs.slice().sort((a,b)=>b[1]-a[1]).slice(0,3),weak=accs.slice().sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<.75).slice(0,3);
  const pct=x=>Math.round(x*100)+'٪';
@@ -1251,8 +1299,8 @@ function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML=''
  const badges=BADGES.map(([id,n,d])=>{const got=!!store.ach[id];return `<div class="bcell ${got?'got':''}" title="${d}">${badgeSVG(id,!got)}<b>${n}</b><small>${d}</small></div>`}).join('');
  app.innerHTML=`<div class="screen pscreen"><div class="row"><button class="icon-btn" id="back" aria-label="رجوع">${BACK}</button><h2 style="font-size:clamp(20px,3.4vh,28px)">إنجازاتي</h2><div class="ptabs"><button data-t="sum" class="${PTAB==='sum'?'on':''}">ملخص</button><button data-t="det" class="${PTAB==='det'?'on':''}">تفصيل</button></div><span class="spacer"></span>${muteBtn()}</div>
  <div class="pscroll">${PTAB==='det'?detailHTML():`
-  <div class="pcard plevel"><div class="pl-top"><div><small>المستوى ${l}</small><h3>${lvlName(l)}</h3></div><div class="pflame"><svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="${store.days.streak>1?'#F2994A':'#DDD'}"/></svg><b>${store.days.streak||0}</b><small>أيام ورا بعض</small></div></div>
-   <div class="xpbar"><i style="width:${p*100}%"></i></div><small>${store.xp} نقطة · باقي ${PER-store.xp%PER} للمستوى التالي</small><div class="lsteps">${steps}</div></div>
+  <div class="pcard plevel"><div class="pl-top"><div class="pltit"><span class="plemb">${embImg(l)}</span><div><small>المستوى ${l} من ${MAXL}</small><h3>${lvlName(l)}</h3></div></div><div class="pflame"><svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="${store.days.streak>1?'#F2994A':'#DDD'}"/></svg><b>${store.days.streak||0}</b><small>أيام ورا بعض</small></div></div>
+   <div class="xpbar"><i style="width:${p*100}%"></i></div><small>${store.xp} نقطة · ${l<MAXL?`باقي ${I.need-I.into} للمستوى التالي`:'أعلى مستوى!'}</small><div class="rpath">${steps}</div></div>
   <div class="pgrid">
    <div class="pcard"><h3>نقاط القوة</h3><ul class="klist">${kindList(strong,true)}</ul></div>
    <div class="pcard"><h3>تحتاج تدريب</h3><ul class="klist">${kindList(weak,false)}</ul>${weak.length?`<small>ركّزي عليها في جولاتك الجاية</small>`:''}</div>
@@ -1261,7 +1309,7 @@ function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML=''
   <div class="pcard pstats"><div><b>${store.total}</b><small>إجابة صحيحة</small></div><div><b>${passedN()}/15</b><small>محطات الرحلة</small></div><div><b>${store.blitz||0}</b><small>أفضل تحدي دقيقة</small></div><div><b>${store.bestCombo}</b><small>أطول سلسلة</small></div></div>
   <div class="pcard"><h3>الأوسمة <small>${Object.keys(store.ach).length} من ${BADGES.length}</small></h3><div class="bgrid">${badges}</div></div>`}
  </div></div>`;
- $('#back').onclick=()=>{SFX.tap();home()};bindMute();app.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{SFX.tap();PTAB=b.dataset.t;progressScreen()});
+ $('#back').onclick=()=>{SFX.tap();home()};bindMute();{const cu=app.querySelector('.rstep.cur'),rp=app.querySelector('.rpath');if(cu&&rp)rp.scrollLeft+=cu.getBoundingClientRect().left-rp.getBoundingClientRect().left-rp.clientWidth/2+cu.clientWidth/2}app.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{SFX.tap();PTAB=b.dataset.t;progressScreen()});
  app.querySelectorAll('.bcell').forEach(b=>b.onclick=()=>{SFX.pop();b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig')})}
 
 /* ---------- keyboard ---------- */
