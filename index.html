@@ -483,6 +483,7 @@ html,body{height:100%;overflow:hidden}
 .cbox .clvl{width:44px;height:44px;font-size:22px;margin-top:-6px}
 @media (max-height:520px){.estage{width:120px;height:124px}.cbox{padding:14px 20px}.cbox h2{font-size:22px}}
 .pscroll>*{min-width:0;flex-shrink:0}
+.wkbtn{display:inline-flex;align-items:center;gap:6px;margin:10px 0 4px;font-size:15px;padding:8px 16px;background:#F4AFC0}.wkbtn svg{width:18px;height:18px}
 </style>
 
 <svg class="wash" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -984,8 +985,8 @@ const GENS={
  sci:[[gGears,2],[gBelt,2],[gSeesaw,2],[gVessels,1],[gFloat,1],[gThunder,1],[gPulley,1],[gMagnet,2],[gHeat,1],[gFact,3]]
 };
 function makeQ(sid,used,pool){const list=pool||GENS[sid];const tot=list.reduce((a,b)=>a+b[1],0);let q;
- for(let k=0;k<40;k++){let r=rnd()*tot,g=list[0][0];for(const [f,w] of list){if((r-=w)<0){g=f;break}}q=g();if(!used.has(q.key))break}
- used.add(q.key);q.sid=sid;return q}
+ for(let k=0;k<40;k++){let r=rnd()*tot,g=list[0][0],gs=list[0][2];for(const [f,w,s2] of list){if((r-=w)<0){g=f;gs=s2;break}}q=g();q.sid=gs||sid;if(!used.has(q.key))break}
+ used.add(q.key);q.sid=q.sid||sid;return q}
 
 /* ================= screens ================= */
 const app=$('#app'),sheetHost=$('#sheetHost');
@@ -1146,10 +1147,10 @@ function startTest(k){clearT();beginPlay();sheetHost.innerHTML='';rnd=mulberry(7
 
 /* ---------- round ---------- */
 const QTIME=45;
-function startRound(sid,pool,rkey,title){beginPlay();G={mode:'round',sid,pool,rkey:rkey||sid,title,i:0,total:10,lives:3,score:0,combo:0,maxCombo:0,correct:0,used:new Set(),hist:[]};nextQ()}
+function startRound(sid,pool,rkey,title){beginPlay();G={mode:'round',sid,pool,mix:!!(pool&&pool[0]&&pool[0][2]),rkey:rkey||sid,title,i:0,total:rkey==='weak'?12:10,lives:3,score:0,combo:0,maxCombo:0,correct:0,used:new Set(),hist:[]};nextQ()}
 function nextQ(){clearT();sheetHost.innerHTML='';
  if(G.mode==='round'&&(G.i>=G.total||G.lives<=0))return endRound();
- G.q=makeQ(G.sid,G.used,G.pool);G.locked=false;renderPlay()}
+ G.q=makeQ(G.sid,G.used,G.pool);if(G.mix)G.sid=G.q.sid;G.locked=false;renderPlay()}
 function hearts(){return [0,1,2].map(i=>`<svg viewBox="0 0 24 24" id="ht${i}" fill="${i<G.lives?'var(--c2d)':'var(--line)'}">${HEART}</svg>`).join('')}
 function renderPlay(){const q=G.q,s=SECS[q.sid],blitz=G.mode==='blitz';showBuddy(true);if(!G.greeted){G.greeted=1;setBuddy('wave',pickOne(PH.start),1800)}else if(!blitz){setBuddy('lie',Math.random()<.45?pickOne(PH.idle):null)}G.lowSaid=0;
  const head=blitz?`<div class="hud"><button class="icon-btn" id="back" aria-label="رجوع">${BACK}</button><div class="blitz-t" id="bt">${Math.ceil(G.left)}</div><span class="score" id="sc">${G.correct}</span>${muteBtn()}</div>`
@@ -1287,6 +1288,10 @@ function kindsOf(sid){if(!KINDS[sid]){const r0=rnd,set=new Set();try{GENS[sid].f
 function detailHTML(){return Object.keys(SECS).map(sid=>{const S=store.sec[sid]||{c:0,t:0};const ks=new Set(kindsOf(sid));Object.entries(store.stat).forEach(([k,v])=>{if(v.sid===sid)ks.add(k)});
  const rows=[...ks].map(k=>{const v=store.stat[k]||{c:0,t:0};return [k,v]}).sort((a,b)=>(b[1].t?1:0)-(a[1].t?1:0)||(a[1].t?a[1].c/a[1].t:0)-(b[1].t?b[1].c/b[1].t:0)).map(([k,v])=>{const a=v.t?v.c/v.t:0,cl=!v.t?'n':a>=.75?'g':a>=.5?'m':'w';return `<div class="drow ${cl}"><b>${k}</b><div class="dbar"><i style="width:${v.t?Math.max(a*100,4):0}%"></i></div><span class="dnum">${v.t?Math.round(a*100)+'٪':'—'}</span><small>${v.t?v.c+'/'+v.t:'لم تُجرَّب'}</small></div>`}).join('');
  return `<div class="pcard dsec" style="${cvars(sid)}"><h3><span class="pfl sm" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span>${SECS[sid].name}<small>${S.t?`دقة ${Math.round(S.c/S.t*100)}٪ · ${S.t} سؤال`:'لم تبدأ بعد'}</small></h3>${rows}</div>`}).join('')+`<div class="dleg"><span class="g">ممتاز ٧٥٪+</span><span class="m">متوسط ٥٠–٧٤٪</span><span class="w">يحتاج تدريب أقل من ٥٠٪</span><span>تشمل الجولات والاختبارات وتحدي الدقيقة</span></div>`}
+function weakList(){return Object.entries(store.stat).filter(([k,v])=>v.t>=3&&v.c/v.t<.75).map(([k,v])=>[k,v.c/v.t,v.sid]).sort((a,b)=>a[1]-b[1]).slice(0,5)}
+function genOfKind(k){const r0=rnd;try{for(const sid in GENS)for(const [g] of GENS[sid]){for(let i=0;i<6;i++){try{if(g().kind===k)return [g,sid]}catch(e){}}}}finally{rnd=r0}return null}
+function startWeak(){const W=weakList();const pool=W.map(([k,a,sid])=>{const x=genOfKind(k);return x?[x[0],1.3-a,x[1]]:null}).filter(Boolean);if(!pool.length){SFX.bad&&SFX.bad();return}
+ startRound(pool[0][2],pool,'weak','تدريب نقاط الضعف')}
 /* ---------- progress page ---------- */
 function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML='';showBuddy(false);if(!progressScreen.k){progressScreen.k=1;playS('s_open',.6)}
  const I=lvlInfo(store.xp),l=I.l,p=I.p,cr=rankOf(l);
@@ -1303,13 +1308,13 @@ function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML=''
    <div class="xpbar"><i style="width:${p*100}%"></i></div><small>${store.xp} نقطة · ${l<MAXL?`باقي ${I.need-I.into} للمستوى التالي`:'أعلى مستوى!'}</small><div class="rpath">${steps}</div></div>
   <div class="pgrid">
    <div class="pcard"><h3>نقاط القوة</h3><ul class="klist">${kindList(strong,true)}</ul></div>
-   <div class="pcard"><h3>تحتاج تدريب</h3><ul class="klist">${kindList(weak,false)}</ul>${weak.length?`<small>ركّزي عليها في جولاتك الجاية</small>`:''}</div>
+   <div class="pcard"><h3>تحتاج تدريب</h3><ul class="klist">${kindList(weak,false)}</ul>${weak.length?`<button class="btn wkbtn" id="wkgo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>اختبار مخصص لها</button><small style="display:block">12 سؤال من الأنواع اللي تحتاجها أكثر</small>`:`<small>تظهر بعد ما تحل 3 أسئلة أو أكثر من كل نوع</small>`}</div>
   </div>
   <div class="pcard"><h3>المحاور الأربعة</h3>${secRows}</div>
   <div class="pcard pstats"><div><b>${store.total}</b><small>إجابة صحيحة</small></div><div><b>${passedN()}/15</b><small>محطات الرحلة</small></div><div><b>${store.blitz||0}</b><small>أفضل تحدي دقيقة</small></div><div><b>${store.bestCombo}</b><small>أطول سلسلة</small></div></div>
   <div class="pcard"><h3>الأوسمة <small>${Object.keys(store.ach).length} من ${BADGES.length}</small></h3><div class="bgrid">${badges}</div></div>`}
  </div></div>`;
- $('#back').onclick=()=>{SFX.tap();home()};bindMute();{const cu=app.querySelector('.rstep.cur'),rp=app.querySelector('.rpath');if(cu&&rp)rp.scrollLeft+=cu.getBoundingClientRect().left-rp.getBoundingClientRect().left-rp.clientWidth/2+cu.clientWidth/2}app.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{SFX.tap();PTAB=b.dataset.t;progressScreen()});
+ $('#back').onclick=()=>{SFX.tap();home()};bindMute();{const cu=app.querySelector('.rstep.cur'),rp=app.querySelector('.rpath');if(cu&&rp)rp.scrollLeft+=cu.getBoundingClientRect().left-rp.getBoundingClientRect().left-rp.clientWidth/2+cu.clientWidth/2}{const wb=$('#wkgo');if(wb)wb.onclick=()=>{SFX.tap();startWeak()}}app.querySelectorAll('.ptabs button').forEach(b=>b.onclick=()=>{SFX.tap();PTAB=b.dataset.t;progressScreen()});
  app.querySelectorAll('.bcell').forEach(b=>b.onclick=()=>{SFX.pop();b.classList.remove('wig');void b.offsetWidth;b.classList.add('wig')})}
 
 /* ---------- keyboard ---------- */
