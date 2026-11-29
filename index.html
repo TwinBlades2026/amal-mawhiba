@@ -505,6 +505,11 @@ html,body{height:100%;overflow:hidden}
 .acc.in{animation:accin .6s cubic-bezier(.2,1.7,.4,1) forwards}@keyframes accin{to{opacity:1;transform:none}}
 .acc .emb,.acc .bdg,.acc svg{width:54px;height:54px}.acc b{font:800 13px var(--display)}.acc small{font-size:11px;color:var(--muted);line-height:1.2}
 .acc.lv{background:linear-gradient(160deg,#FFF8E6,#FDEAF0)}
+
+.drow.ga i{background:#2E9E5B}.drow.gb i{background:#7CCB93}.drow.gc i{background:#E9BE3A}.drow.gd i{background:#F2994A}.drow.gf i{background:#E5687A}
+.drow.ga .dnum{color:#2E9E5B}.drow.gb .dnum{color:#4FA86A}.drow.gc .dnum{color:#B8901E}.drow.gd .dnum{color:#D9782A}.drow.gf .dnum{color:#D04A5E}
+.dleg .ga:before{background:#2E9E5B}.dleg .gb:before{background:#7CCB93}.dleg .gc:before{background:#E9BE3A}.dleg .gd:before{background:#F2994A}.dleg .gf:before{background:#E5687A}
+.gtag{display:inline-block;color:#fff;font:800 15px var(--display);padding:3px 14px;border-radius:99px;margin-top:4px}
 </style>
 
 <svg class="wash" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -545,6 +550,10 @@ let store={xp:0,best:{},rounds:{},blitz:0,muted:false,tests:{},queue:null,cycle:
 try{const s=JSON.parse(localStorage.getItem('amal-mawhiba-v2')||'null');if(s)store=Object.assign(store,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('amal-mawhiba-v2',JSON.stringify(store))}catch(e){}};
 const RANKS=[['بذرة','#C9A27E','#8B6A4E'],['برعم','#E0A878','#B0703F'],['وردة','#D9DEE6','#9AA3B2'],['فراشة','#F7DC8C','#D9A93A'],['قوس قزح','#C6E3F2','#9CC3E0'],['لؤلؤة','#FBE3EC','#E9A9C0'],['قمر','#D9CCF0','#9A7DCB'],['نجمة','#FFE3A8','#F2A94C'],['تاج','#F8C8C8','#D98282'],['أسطورة موهبة','#F4AFC0','#9A7DCB']];
+const GOAL=.9,PASSP=.7;
+const GRADES=[[.95,'a','#2E9E5B','ممتاز'],[.9,'b','#7CCB93','الهدف'],[.8,'c','#E9BE3A','قريبة'],[.7,'d','#F2994A','ناجحة'],[0,'f','#E5687A','راسبة']];
+const grade=x=>GRADES.find(g=>x>=g[0]-1e-9);const gcol=x=>grade(x)[2];
+const starsOf=x=>x>=.9?3:x>=.8?2:x>=PASSP?1:0;
 const MAXL=30,XPN=l=>100+15*l;
 function lvlInfo(xp){let l=1,x=xp;while(l<MAXL&&x>=XPN(l)){x-=XPN(l);l++}return {l,into:x,need:l<MAXL?XPN(l):1,p:l<MAXL?x/XPN(l):1}}
 const lvlOf=xp=>lvlInfo(xp).l;
@@ -1119,13 +1128,13 @@ const BICON={basics:'<path d="M5 12h6M8 9v6M14 9l4 4M18 9l-4 4M5 19h14" fill="no
 const MEADOW=`<svg class="meadow" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g filter="url(#wc)"><ellipse cx="400" cy="185" rx="250" ry="165" fill="var(--sun)" opacity=".38"/><path d="M-30 300 C120 250 260 268 400 292 C540 262 680 252 830 285 V430 H-30Z" fill="var(--c3)" opacity=".85"/><path d="M-30 350 C160 318 340 340 500 330 C640 320 740 330 830 342 V430 H-30Z" fill="var(--c3d)" opacity=".5"/></g>
 <g>${[[60, 330, '#F4AFC0'], [130, 360, '#F7DC8C'], [210, 335, '#C6B2E2'], [290, 372, '#9CC3E0'], [520, 368, '#F4AFC0'], [600, 334, '#F7DC8C'], [680, 362, '#C6B2E2'], [750, 338, '#9CC3E0'], [400, 385, '#F4AFC0'], [340, 348, '#F7DC8C'], [460, 346, '#C6B2E2'], [30, 378, '#F7DC8C'], [770, 380, '#F4AFC0']].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><line x1="0" y1="0" x2="0" y2="14" stroke="#62AE7C" stroke-width="2"/>${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*4.5}" cy="${Math.sin(a*Math.PI/180)*4.5}" r="3.6" fill="${c}"/>`).join('')}<circle r="2.4" fill="#E9BE52"/></g>`).join('')}</g></svg>`;
 function home(){clearT();G=null;sheetHost.innerHTML='';showBuddy(false);
- const stars=sid=>{const b=store.best[sid]||0,s=b>=9?3:b>=7?2:b>=4?1:0;return [0,1,2].map(i=>`<svg viewBox="0 0 24 24" fill="${i<s?'var(--sund)':'var(--line)'}">${STAR}</svg>`).join('')};
+ const stars=sid=>{const b=store.best[sid]||0,s=starsOf(b/10);return [0,1,2].map(i=>`<svg viewBox="0 0 24 24" fill="${i<s?'var(--sund)':'var(--line)'}">${STAR}</svg>`).join('')};
  const bubbles=BUB.map((b,i)=>{const sec=SECS[b.id],[lab,col]=BLAB[b.id],ic=sec?sec.icon:BICON[b.id];
   const extra=sec?`<span class="meta">${stars(b.id)}</span>`:b.id==='blitz'?`<small>أفضل: ${store.blitz}</small>`:b.id==='tests'?`<small>${testQueue().length} متبقية</small>`:'';
   return `<div class="bpos" style="--x:${b.x}%;--y:${b.y}%;--mx:${b.mx}%;--my:${b.my}%"><button class="bubble" data-b="${b.id}" data-x="${b.x}" data-y="${b.y}" style="animation-delay:${-i*.6}s"><span class="fl"><span class="fspr" style="background-image:url(assets/flower-${FLOWER[b.id]}.webp)"></span><svg class="fic" viewBox="0 0 24 24">${ic}</svg></span><span class="flab"><b>${lab}</b>${extra}</span></button></div>`}).join('');
  app.innerHTML=`${hudTop()}<h1 class="title">يا هلا <em>أمل</em>! وش نختار اليوم؟</h1><p class="lead">اختاري فقاعة. كل جولة فيها أسئلة جديدة تتغيّر كل مرة.</p>
  <div class="scene" id="scene"><div class="amal" id="amal"><div class="spr" id="homeSpr"></div></div>${bubbles}</div>
- <div class="modes">${MODES.map(m=>{const [lab,col]=BLAB[m];const sub=m==='blitz'?`أفضل رقم: ${store.blitz}`:m==='tests'?`${Object.values(store.tests).filter(v=>v>=50).length} من ${NT} محطة`:m==='basics'?'العمليات، الهندسة، الوحدات، الأعداد':'مثل يوم الاختبار';return `<button class="mode" data-m="${m}" style="--c:${col}"><span class="mi"><svg viewBox="0 0 24 24">${BICON[m]}</svg></span><span><b>${lab}</b><small>${sub}</small></span></button>`}).join('')}</div>
+ <div class="modes">${MODES.map(m=>{const [lab,col]=BLAB[m];const sub=m==='blitz'?`أفضل رقم: ${store.blitz}`:m==='tests'?`${Object.values(store.tests).filter(v=>v>=70).length} من ${NT} محطة`:m==='basics'?'العمليات، الهندسة، الوحدات، الأعداد':'مثل يوم الاختبار';return `<button class="mode" data-m="${m}" style="--c:${col}"><span class="mi"><svg viewBox="0 0 24 24">${BICON[m]}</svg></span><span><b>${lab}</b><small>${sub}</small></span></button>`}).join('')}</div>
  `;
  homeSpr=new Sprite($('#homeSpr'));const FL=new Map();app.querySelectorAll('.bubble').forEach(b=>FL.set(b,new Flower(b.querySelector('.fspr'),FLOWER[b.dataset.b])));homeSpr.play('idle');amalX=0;
  const go=id=>{if(id==='basics')startRound('math',BASICS,'basics','أساسيات الرياضيات');else if(SECS[id])startRound(id);else if(id==='blitz')startBlitz();else if(id==='mock')mockPicker();else testsScreen()};
@@ -1140,10 +1149,10 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 function testQueue(){if(store.nt!==NT){store.nt=NT;store.queue=null}if(!Array.isArray(store.queue)||!store.queue.length){store.queue=[...Array(NT).keys()];store.cycle=(store.cycle||0)+1;save()}return store.queue}
 const MAPPTS=[[195,690],[388,725],[578,760],[778,770],[975,765],[1165,712],[1305,628],[1175,522],[968,498],[770,503],[575,450],[660,328],[855,262],[1050,222],[1252,215],[1455,232]].map(([x,y])=>[x/1672*100,y/941*100]);
 function testsScreen(arrive){clearT();G=null;sheetHost.innerHTML='';showBuddy(false);
- const unlocked=k=>k===0||(store.tests[k-1]||0)>=50,passed=k=>(store.tests[k]||0)>=50,allDone=[...Array(NT).keys()].every(passed);
+ const unlocked=k=>k===0||(store.tests[k-1]||0)>=70,passed=k=>(store.tests[k]||0)>=70,allDone=[...Array(NT).keys()].every(passed);
  let cur=0;for(let k=0;k<NT;k++)if(unlocked(k))cur=k;
  const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
- const st=[...Array(NT).keys()].map(k=>{const b=store.tests[k],u=unlocked(k),s=b>=90?3:b>=70?2:b>=50?1:0;const [x,y]=MAPPTS[k];
+ const st=[...Array(NT).keys()].map(k=>{const b=store.tests[k],u=unlocked(k),s=b==null?0:starsOf(b/100);const [x,y]=MAPPTS[k];
   return `<button class="st ${u?'':'lock'} ${passed(k)?'done':''} ${k===cur?'cur':''}" data-k="${k}" style="left:${x}%;top:${y}%;--c:var(--c${k%4+1});--cd:var(--c${k%4+1}d)" aria-label="الاختبار ${k+1}${u?'':' (مقفل)'}"><span class="pod">${u?k+1:LOCK}</span><span class="sst">${b!=null?[0,1,2].map(i=>`<svg viewBox="0 0 24 24" fill="${i<s?'var(--sund)':'#E8DDD8'}">${STAR}</svg>`).join(''):''}</span></button>`}).join('')
   +`<button class="st fin ${allDone?'':'lock'}" data-k="${NT}" style="left:${MAPPTS[NT][0]}%;top:${MAPPTS[NT][1]}%" aria-label="خط النهاية"><span class="pod"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M10 14h4v3h-4zM8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
  const done=[...Array(NT).keys()].filter(passed).length;
@@ -1201,7 +1210,7 @@ function answer(j){if(!G||G.locked)return;G.locked=true;cancelAnimationFrame(T.r
   const sh=sheetHost.firstElementChild;if(sh)buddy.style.bottom=(sh.offsetHeight-22)+'px';const n=$('#next');n.focus({preventScroll:true});n.onclick=()=>{SFX.tap();nextQ()}},ok?900:1300)}
 function flashBg(ok){const f=$('#flashbg');f.className='flashbg';f.style.background='';void f.offsetWidth;f.className='flashbg '+(ok?'ok':'no')}
 
-function endRound(){clearT();sheetHost.innerHTML='';const sid=G.sid,RK=G.rkey,RP=G.pool,RT=G.title,c=G.correct,stars=c>=9?3:c>=7?2:c>=4?1:0;
+function endRound(){clearT();sheetHost.innerHTML='';const sid=G.sid,RK=G.rkey,RP=G.pool,RT=G.title,c=G.correct,stars=starsOf(c/G.total);
  const before=store.xp,oldL=lvlOf(before);store.xp+=G.score;store.best[RK]=Math.max(store.best[RK]||0,c);store.rounds[RK]=(store.rounds[RK]||0)+1;save();const newL=lvlOf(store.xp);
  const wrong=G.hist.filter(h=>!h.ok);
  app.innerHTML=`<div class="screen" style="${cvars(sid)}">${hudTop()}<div class="res"><h2 style="font-size:30px;margin-top:14px">${G.lives<=0?'انتهت القلوب!':stars===3?'أداء أسطوري!':stars===2?'شغل رائع!':'بداية حلوة!'}</h2>
@@ -1270,11 +1279,11 @@ function renderMock(){T.ids.forEach(clearTimeout);T.ids=[];showBuddy(true);if(!G
 function endMock(){clearT();const SL=lvlOf(G.startXP!=null?G.startXP:store.xp);G.list.forEach((q,j)=>track(q,G.res[j]===q.ans));const L=G.list,ok=L.map((q,j)=>G.res[j]===q.ans),sc=ok.filter(Boolean).length,n=L.length,pct=sc/n;const bX=store.xp;store.xp+=sc*10;const wasTest=G.testId!=null,TID=G.testId;if(wasTest)store.tests[G.testId]=Math.max(store.tests[G.testId]||0,Math.round(pct*100));save();
  const per=Object.keys(SECS).map(sid=>{const idx=L.map((q,j)=>q.sid===sid?j:-1).filter(j=>j>=0);return {sid,n:idx.length,ok:idx.filter(j=>ok[j]).length}});const weak=per.slice().sort((a,b)=>a.ok/a.n-b.ok/b.n)[0];
  const wrong=L.map((q,j)=>({q,j})).filter(x=>!ok[x.j]).slice(0,30);
- app.innerHTML=`${hudTop()}<div class="res" style="--cd:var(--sund)"><h2 style="font-size:30px;margin-top:14px">${G.left<=0?'انتهى الوقت!':wasTest?`خلّصتِ الاختبار ${G.testId+1}!`:'خلّصتِ الاختبار!'}</h2><div class="big" style="margin-top:14px">${Math.round(pct*100)}٪</div><p>${sc} صحيحة من ${n}</p><div class="rgain" id="rg"></div></div>
- <div class="panel"><h3>نتيجتك في كل محور</h3>${per.map(r=>`<div class="srow" style="${cvars(r.sid)}"><span>${SECS[r.sid].name}</span><div class="prog"><i style="width:${r.ok/r.n*100}%"></i></div><b>${r.ok}/${r.n}</b></div>`).join('')}${weak.ok<weak.n?`<p class="lead" style="margin-top:8px">ركّزي تدريبك القادم على جزيرة: <b>${SECS[weak.sid].name}</b></p>`:''}</div>
+ app.innerHTML=`${hudTop()}<div class="res" style="--cd:var(--sund)"><h2 style="font-size:30px;margin-top:14px">${G.left<=0?'انتهى الوقت!':wasTest?`خلّصتِ الاختبار ${G.testId+1}!`:'خلّصتِ الاختبار!'}</h2><div class="big" style="margin-top:14px;color:${gcol(pct)}">${Math.round(pct*100)}٪</div><div class="gtag" style="background:${gcol(pct)}">${grade(pct)[3]}${wasTest?(pct>=PASSP?' · اجتزتِ المحطة':' · تحتاجين ٧٠٪ للاجتياز'):''}</div><p>${sc} صحيحة من ${n}</p><div class="rgain" id="rg"></div></div>
+ <div class="panel"><h3>نتيجتك في كل محور</h3>${per.map(r=>`<div class="srow" style="${cvars(r.sid)}"><span>${SECS[r.sid].name}</span><div class="prog"><i style="width:${r.ok/r.n*100}%;background:${gcol(r.ok/r.n)}"></i></div><b style="color:${gcol(r.ok/r.n)}">${r.ok}/${r.n}</b></div>`).join('')}${weak.ok<weak.n?`<p class="lead" style="margin-top:8px">ركّزي تدريبك القادم على جزيرة: <b>${SECS[weak.sid].name}</b></p>`:''}</div>
  ${wrong.length?`<div class="panel"><h3>مراجعة الأخطاء</h3>${wrong.map(({q,j})=>`<div class="rv"><p><b>${q.prompt}</b></p><p>الصحيح: <b style="color:var(--good)">${q.opts[q.ans].includes('<svg')?'(شكل)':q.opts[q.ans]}</b>${G.res[j]==null?' · لم تُجيبي':''}</p><p style="color:var(--muted)">${q.exp}</p></div>`).join('')}</div>`:''}
  <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="again" style="--cd:var(--sund)">${wasTest?'رجوع لخريطة الرحلة':'اختبار جديد'}</button><button class="btn ghost" id="home">الخريطة</button></div>`;
- showBuddy(true);setBuddy(pct>=.6?'celebrate':'wave',pct>=.6?'فخورة فيك!':'نراجع ونرجع أقوى!');$('#again').onclick=wasTest?()=>testsScreen(TID):mockPicker;$('#home').onclick=home;bindMute();if(pct>=.6){SFX.win();burst(null,90)}rankGain($('#rg'),bX,store.xp,1200);G=null;scrollTo(0,0)}
+ showBuddy(true);setBuddy(pct>=PASSP?'celebrate':'wave',pct>=PASSP?'فخورة فيك!':'نراجع ونرجع أقوى!');$('#again').onclick=wasTest?()=>testsScreen(TID):mockPicker;$('#home').onclick=home;bindMute();if(pct>=PASSP){SFX.win();burst(null,90)}rankGain($('#rg'),bX,store.xp,1200);G=null;scrollTo(0,0)}
 
 function fitStage(){const st=$('#stage');if(!st)return;const fw=st.querySelector('.figwrap'),ps=st.querySelector('.passage');const room=()=>innerHeight-st.getBoundingClientRect().top-(innerWidth<=760&&document.body.classList.contains('play')?96:12);
  if(ps)ps.style.maxHeight='';if(fw){fw.style.zoom=1;let z=1;while(st.scrollHeight>room()&&z>.42){z-=.05;fw.style.zoom=z}}
@@ -1285,7 +1294,7 @@ store.stat=store.stat||{};store.sec=store.sec||{};store.ach=store.ach||{};store.
 function track(q,ok){if(!q)return;const k=q.kind,s=q.sid;(store.stat[k]=store.stat[k]||{c:0,t:0,sid:s});store.stat[k].t++;if(ok)store.stat[k].c++;(store.sec[s]=store.sec[s]||{c:0,t:0});store.sec[s].t++;if(ok){store.sec[s].c++;store.total++}save()}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function touchDay(){const t=today(),D=store.days;if(D.last===t)return false;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();D.streak=D.last===ys?D.streak+1:1;D.best=Math.max(D.best||0,D.streak);D.last=t;save();return D.streak>1}
-const passedN=()=>Object.values(store.tests||{}).filter(v=>v>=50).length;
+const passedN=()=>Object.values(store.tests||{}).filter(v=>v>=70).length;
 const BADGES=[
  ['first','أول إجابة','أول إجابة صحيحة',()=>store.total>=1],
  ['combo5','سلسلة 5','5 إجابات صح ورا بعض',()=>store.bestCombo>=5],
@@ -1328,9 +1337,8 @@ let SESS=null;function beginPlay(){if(SESS&&Date.now()-SESS.t0<3000)return;SESS=
 let PTAB='sum';const KINDS={};
 function kindsOf(sid){if(!KINDS[sid]){const r0=rnd,set=new Set();try{GENS[sid].forEach(([g])=>{for(let i=0;i<6;i++){try{set.add(g().kind)}catch(e){}}})}finally{rnd=r0}KINDS[sid]=[...set]}return KINDS[sid]}
 function detailHTML(){return Object.keys(SECS).map(sid=>{const S=store.sec[sid]||{c:0,t:0};const ks=new Set(kindsOf(sid));Object.entries(store.stat).forEach(([k,v])=>{if(v.sid===sid)ks.add(k)});
- const rows=[...ks].map(k=>{const v=store.stat[k]||{c:0,t:0};return [k,v]}).sort((a,b)=>(b[1].t?1:0)-(a[1].t?1:0)||(a[1].t?a[1].c/a[1].t:0)-(b[1].t?b[1].c/b[1].t:0)).map(([k,v])=>{const a=v.t?v.c/v.t:0,cl=!v.t?'n':a>=GOAL?'g':a>=.75?'m':'w';return `<div class="drow ${cl}"><b>${k}</b><div class="dbar"><i style="width:${v.t?Math.max(a*100,4):0}%"></i></div><span class="dnum">${v.t?Math.round(a*100)+'٪':'—'}</span><small>${v.t?v.c+'/'+v.t:'لم تُجرَّب'}</small></div>`}).join('');
- return `<div class="pcard dsec" style="${cvars(sid)}"><h3><span class="pfl sm" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span>${SECS[sid].name}<small>${S.t?`دقة ${Math.round(S.c/S.t*100)}٪ · ${S.t} سؤال`:'لم تبدأ بعد'}</small></h3>${rows}</div>`}).join('')+`<div class="dleg"><span class="g">الهدف ٩٠٪+</span><span class="m">قريبة ٧٥–٨٩٪</span><span class="w">تحتاج تدريب أقل من ٧٥٪</span><span>تشمل الجولات والاختبارات وتحدي الدقيقة</span></div>`}
-const GOAL=.9;
+ const rows=[...ks].map(k=>{const v=store.stat[k]||{c:0,t:0};return [k,v]}).sort((a,b)=>(b[1].t?1:0)-(a[1].t?1:0)||(a[1].t?a[1].c/a[1].t:0)-(b[1].t?b[1].c/b[1].t:0)).map(([k,v])=>{const a=v.t?v.c/v.t:0,cl=!v.t?'n':'g'+grade(a)[1];return `<div class="drow ${cl}"><b>${k}</b><div class="dbar"><i style="width:${v.t?Math.max(a*100,4):0}%"></i></div><span class="dnum">${v.t?Math.round(a*100)+'٪':'—'}</span><small>${v.t?v.c+'/'+v.t:'لم تُجرَّب'}</small></div>`}).join('');
+ return `<div class="pcard dsec" style="${cvars(sid)}"><h3><span class="pfl sm" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span>${SECS[sid].name}<small>${S.t?`دقة <b style="color:${gcol(S.c/S.t)}">${Math.round(S.c/S.t*100)}٪</b> · ${S.t} سؤال`:'لم تبدأ بعد'}</small></h3>${rows}</div>`}).join('')+`<div class="dleg"><span class="ga">٩٥٪+ ممتاز</span><span class="gb">٩٠–٩٤٪ الهدف</span><span class="gc">٨٠–٨٩٪</span><span class="gd">٧٠–٧٩٪</span><span class="gf">أقل من ٧٠٪ راسبة</span><span>تشمل الجولات والاختبارات وتحدي الدقيقة</span></div>`}
 function weakList(){return Object.entries(store.stat).filter(([k,v])=>v.t>=3&&v.c/v.t<GOAL).map(([k,v])=>[k,v.c/v.t,v.sid]).sort((a,b)=>a[1]-b[1]).slice(0,5)}
 function genOfKind(k){const r0=rnd;try{for(const sid in GENS)for(const [g] of GENS[sid]){for(let i=0;i<6;i++){try{if(g().kind===k)return [g,sid]}catch(e){}}}}finally{rnd=r0}return null}
 function startWeak(){const W=weakList();const pool=W.map(([k,a,sid])=>{const x=genOfKind(k);return x?[x[0],1.3-a,x[1]]:null}).filter(Boolean);if(!pool.length){SFX.bad&&SFX.bad();return}
@@ -1342,8 +1350,8 @@ function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML=''
  const accs=Object.entries(store.stat).filter(([k,v])=>v.t>=3).map(([k,v])=>[k,v.c/v.t,v.t,v.sid]);
  const strong=accs.slice().sort((a,b)=>b[1]-a[1]).slice(0,3),weak=accs.slice().sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<GOAL).slice(0,3);
  const pct=x=>Math.round(x*100)+'٪';
- const secRows=Object.keys(SECS).map(sid=>{const s=store.sec[sid]||{c:0,t:0},a=s.t?s.c/s.t:0,b=store.best[sid]||0,st=b>=9?3:b>=7?2:b>=4?1:0;return `<div class="psec" style="${cvars(sid)}"><span class="pfl" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span><div class="pgrow"><b>${SECS[sid].name}</b><div class="prog"><i style="width:${a*100}%"></i></div><small>${s.t?`دقة ${pct(a)} من ${s.t} سؤال · ${store.rounds[sid]||0} جولات`:'لم تبدأ بعد'}</small></div><span class="pst">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" fill="${i<st?'var(--sund)':'#E8DDD8'}">${STAR}</svg>`).join('')}</span></div>`}).join('');
- const kindList=(arr,good)=>arr.length?arr.map(([k,a,t,sid])=>`<li style="${cvars(sid||'flex')}"><span class="dot"></span><b>${k}</b><span class="pp ${good?'g':'w'}">${pct(a)}</span></li>`).join(''):`<li class="empty">${good?'تحتاج أسئلة أكثر عشان تبان':'ما فيه نقاط ضعف واضحة حاليًا'}</li>`;
+ const secRows=Object.keys(SECS).map(sid=>{const s=store.sec[sid]||{c:0,t:0},a=s.t?s.c/s.t:0,b=store.best[sid]||0,st=starsOf(b/10);return `<div class="psec" style="${cvars(sid)}"><span class="pfl" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span><div class="pgrow"><b>${SECS[sid].name}</b><div class="prog"><i style="width:${a*100}%;${s.t?`background:${gcol(a)}`:''}"></i></div><small>${s.t?`دقة <b style="color:${gcol(a)}">${pct(a)}</b> من ${s.t} سؤال · ${store.rounds[sid]||0} جولات`:'لم تبدأ بعد'}</small></div><span class="pst">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" fill="${i<st?'var(--sund)':'#E8DDD8'}">${STAR}</svg>`).join('')}</span></div>`}).join('');
+ const kindList=(arr,good)=>arr.length?arr.map(([k,a,t,sid])=>`<li style="${cvars(sid||'flex')}"><span class="dot"></span><b>${k}</b><span class="pp" style="background:${gcol(a)}22;color:${gcol(a)}">${pct(a)}</span></li>`).join(''):`<li class="empty">${good?'تحتاج أسئلة أكثر عشان تبان':'ما فيه نقاط ضعف واضحة حاليًا'}</li>`;
  const badges=BADGES.map(([id,n,d])=>{const got=!!store.ach[id];return `<div class="bcell ${got?'got':''}" title="${d}">${badgeSVG(id,!got)}<b>${n}</b><small>${d}</small></div>`}).join('');
  app.innerHTML=`<div class="screen pscreen"><div class="row"><button class="icon-btn" id="back" aria-label="رجوع">${BACK}</button><h2 style="font-size:clamp(20px,3.4vh,28px)">إنجازاتي</h2><div class="ptabs"><button data-t="sum" class="${PTAB==='sum'?'on':''}">ملخص</button><button data-t="det" class="${PTAB==='det'?'on':''}">تفصيل</button></div><span class="spacer"></span>${muteBtn()}</div>
  <div class="pscroll">${PTAB==='det'?detailHTML():`
