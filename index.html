@@ -600,7 +600,7 @@ const SFX={
 };
 
 /* ---------- real sounds (ElevenLabs) with synth fallback ---------- */
-const SNDN=['s_badge','s_lvlup','s_streak','s_confetti','s_open','v_badge','v_lvlup','v_streak','music_loop','s_bloom','s_bloom_b','s_clap','s_correct','s_gears','s_levelup','s_pop','s_splash','s_stars','s_tap','s_thunder','s_tick','s_whoosh','s_win','s_wrong','v_bad1','v_bad2','v_bad3','v_bad4','v_idle1','v_idle2','v_idle3','v_low','v_ok1','v_ok2','v_ok3','v_ok4','v_ok5','v_proud','v_record','v_start1','v_start2','v_start3','v_streak','v_tap'];
+const SNDN=['v_bad5','v_bad6','v_bad7','v_blitz','v_c10','v_c3','v_c5','v_fail','v_idle4','v_idle5','v_mock','v_ok10','v_ok11','v_ok6','v_ok7','v_ok8','v_ok9','v_pass','v_perfect','v_r0','v_r2','v_r3','v_rank','v_start4','v_start5','v_start6','v_summary','v_weak','s_xpfill','s_acc','s_rankup','s_star','s_badge','s_lvlup','s_streak','s_confetti','s_open','v_badge','v_lvlup','v_streak','music_loop','s_bloom','s_bloom_b','s_clap','s_correct','s_gears','s_levelup','s_pop','s_splash','s_stars','s_tap','s_thunder','s_tick','s_whoosh','s_win','s_wrong','v_bad1','v_bad2','v_bad3','v_bad4','v_idle1','v_idle2','v_idle3','v_low','v_ok1','v_ok2','v_ok3','v_ok4','v_ok5','v_proud','v_record','v_start1','v_start2','v_start3','v_streak','v_tap'];
 const VOICES_ON=true;const SND={};let sndLoaded=false,musicNode=null;
 function loadSounds(){const a=ac();if(!a||sndLoaded)return;sndLoaded=true;SNDN.filter(n=>VOICES_ON||!n.startsWith('v_')).forEach(n=>fetch(`assets/snd/${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej))).then(buf=>{SND[n]=buf;if(n==='music_loop')startMusic()}).catch(()=>{}))}
 function playS(n,vol=.7,delay=0){const a=ac();if(!a||store.muted||!SND[n])return false;const s=a.createBufferSource(),g=a.createGain();g.gain.value=vol;s.buffer=SND[n];s.connect(g).connect(a.destination);s.start(a.currentTime+delay);return true}
@@ -615,8 +615,8 @@ const SYN={...SFX};
 Object.assign(SFX,{bloom:()=>playS('s_bloom',.55)||SYN.pop(),tap:()=>playS('s_tap',.45)||SYN.tap(),ok:c=>{playS('s_correct',.7)||SYN.ok(c);if(c>=3)playS('s_stars',.45,.18)},bad:()=>playS('s_wrong',.6)||SYN.bad(),
  level:()=>playS('s_levelup',.7)||SYN.level(),tick:()=>playS('s_tick',.5)||SYN.tick(),pop:()=>playS('s_pop',.6)||SYN.pop(),whoosh:()=>playS('s_whoosh',.5)||SYN.whoosh(),
  splash:()=>playS('s_splash',.6)||SYN.splash(),thunder:()=>playS('s_thunder',.8)||SYN.thunder(),gear:()=>playS('s_gears',.6)||SYN.gear(),win:()=>{playS('s_win',.7)||SYN.win();playS('s_clap',.5,.5)}});
-const VOICE={'يلا يا أمل!':'v_start1','جاهزة؟ يلا نبدأ!':'v_start2','أنا معك!':'v_start3','كفو!':'v_ok1','يا زينك!':'v_ok2','عز الله إنك ذيبة!':'v_ok3','صح عليك!':'v_ok4','والله إنك فلتة!':'v_ok5','ما عليه!':'v_bad1','ولا يهمك، نتعلم منها':'v_bad2','الجاية لك!':'v_bad3','عادي، نكمّل!':'v_bad4','شوي شوي، فكّري زين':'v_idle1','أنتِ قدها!':'v_idle2','ركّزي، تقدرين!':'v_idle3','باقي شوي! ركّزي':'v_low','فخورة فيك!':'v_proud','رقم قياسي!':'v_record','هههه!':'v_tap'};
-function voiceFor(t){if(VOICE[t])return VOICE[t];if(t.startsWith('سلسلة'))return 'v_streak';return null}
+const VOICE={'يلا يا أمل!':'v_start1','جاهزة؟ يلا نبدأ!':'v_start2','أنا معك!':'v_start3','كفو!':'v_ok1','يا زينك!':'v_ok2','عز الله إنك ذيبة!':'v_ok3','صح عليك!':'v_ok4','والله إنك فلتة!':'v_ok5','ما عليه!':'v_bad1','ولا يهمك، نتعلم منها':'v_bad2','الجاية لك!':'v_bad3','عادي، نكمّل!':'v_bad4','شوي شوي، فكّري زين':'v_idle1','أنتِ قدها!':'v_idle2','ركّزي، تقدرين!':'v_idle3','باقي شوي! ركّزي':'v_low','فخورة فيك!':'v_proud','رقم قياسي!':'v_record','هههه!':'v_tap','برافو عليك!':'v_ok6','صح! ما شاء الله عليك':'v_ok7','شاطرة يا أمل!':'v_ok8','إجابة ولا أحلى!':'v_ok9','ذكية ذكية!':'v_ok10','مية مية!':'v_ok11','ثلاث ورا بعض! ما تتوقفين!':'v_c3','خمسة صح! أنتِ نار!':'v_c5','عشرة! ولا غلطة!':'v_c10','قريبة! المرة الجاية لك':'v_bad5','اقري الشرح وبتفهمينها':'v_bad6','الغلط يعلّمنا، يلا كمّلي':'v_bad7','يلا نلعب ونتعلم!':'v_start4','اليوم يومك يا أمل!':'v_start5','خلّينا نجمع نجوم!':'v_start6','خذي وقتك، ما فيه عجلة':'v_idle4','اقري السؤال مرة ثانية':'v_idle5','جولة ممتازة!':'v_r3','حلو! نبي نجمة زيادة المرة الجاية':'v_r2','نعيدها ونصير أحسن!':'v_r0','اجتزتِ المحطة! نروح للي بعدها':'v_pass','ما عليه، نعيد المحطة ونعدّيها':'v_fail','أسطورة! كل الإجابات صح!':'v_perfect','رتبة جديدة! واااو!':'v_rank','شوفي وش جمعتِ اليوم!':'v_summary','يلا نقوّي النقاط اللي تحتاج تدريب':'v_weak','دقيقة وحدة! أسرع ما عندك!':'v_blitz','اختبار تجريبي، ركّزي وخذي وقتك':'v_mock'};
+function voiceFor(t){if(VOICE[t])return VOICE[t];return null}
 
 /* ================= sections ================= */
 const SECS={
@@ -1101,11 +1101,12 @@ function lookAt(x,y,mood){return;const sc=$('#scene'),a=$('#amal');if(!sc||!a||!
 /* ---------- buddy (always on screen while playing) ---------- */
 const buddy=document.createElement('div');buddy.className='buddy';buddy.hidden=true;buddy.dir='rtl';buddy.innerHTML='<div class="say" id="say"></div><button class="bfig" id="bfig" aria-label="أمل"><div class="spr" id="bspr"></div></button>';document.body.appendChild(buddy);const bSpr=new Sprite($('#bspr'));
 let bPose='',sayT=null,poseT=null;
-const PH={start:['يلا يا أمل!','جاهزة؟ يلا نبدأ!','أنا معك!'],idle:['شوي شوي، فكّري زين','ركّزي، تقدرين!'],ok:['كفو!','يا زينك!','عز الله إنك ذيبة!','صح عليك!','والله إنك فلتة!'],bad:['ما عليه!','ولا يهمك، نتعلم منها','الجاية لك!','عادي، نكمّل!'],tap:['هههه!']};
+const PH={start:['يلا يا أمل!','جاهزة؟ يلا نبدأ!','أنا معك!','يلا نلعب ونتعلم!','اليوم يومك يا أمل!','خلّينا نجمع نجوم!'],idle:['شوي شوي، فكّري زين','ركّزي، تقدرين!','خذي وقتك، ما فيه عجلة','اقري السؤال مرة ثانية'],ok:['كفو!','يا زينك!','عز الله إنك ذيبة!','صح عليك!','والله إنك فلتة!','برافو عليك!','صح! ما شاء الله عليك','شاطرة يا أمل!','إجابة ولا أحلى!','ذكية ذكية!','مية مية!'],bad:['ما عليه!','ولا يهمك، نتعلم منها','الجاية لك!','عادي، نكمّل!','قريبة! المرة الجاية لك','اقري الشرح وبتفهمينها','الغلط يعلّمنا، يلا كمّلي'],tap:['هههه!']};
+let lastSay='';const pickNew=a=>{let x;for(let i=0;i<6;i++){x=pickOne(a);if(x!==lastSay)break}lastSay=x;return x};
 function setBuddy(pose,text,back){clearTimeout(poseT);if(pose!==bPose){bPose=pose;bSpr.play(pose,{restart:true});buddy.classList.toggle('lie',pose==='lie')}if(text)say(text);if(back)poseT=setTimeout(()=>setBuddy('lie'),back)}
 function say(t){const v=voiceFor(t);if(v)playS(v,.95,.2);const s=$('#say');s.textContent=t;s.classList.remove('on');void s.offsetWidth;s.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>s.classList.remove('on'),2600)}
 function showBuddy(on){buddy.hidden=!on;document.body.classList.toggle('play',on);buddy.style.bottom='';if(!on){bPose='';clearTimeout(poseT)}}
-$('#bfig').onclick=()=>{SFX.pop();const keep=bPose==='lie'||bPose==='';setBuddy('cheer',pickOne(PH.tap),keep?1300:0)};
+$('#bfig').onclick=()=>{SFX.pop();const keep=bPose==='lie'||bPose==='';setBuddy('cheer',pickNew(PH.tap),keep?1300:0)};
 /* ---------- flower buttons (12-frame bloom sheets) ---------- */
 const FLOWER={flex:'pink',sci:'mint',lang:'lav',math:'yellow'};
 Object.values(FLOWER).forEach(n=>{[``,`-sway`].forEach(v=>{const i=new Image();i.src=`assets/flower-${n}${v}.webp`})});
@@ -1182,7 +1183,7 @@ function nextQ(){clearT();sheetHost.innerHTML='';
  if(G.mode==='round'&&(G.i>=G.total||G.lives<=0))return endRound();
  G.q=makeQ(G.sid,G.used,G.pool);if(G.mix)G.sid=G.q.sid;G.locked=false;renderPlay()}
 function hearts(){return [0,1,2].map(i=>`<svg viewBox="0 0 24 24" id="ht${i}" fill="${i<G.lives?'var(--c2d)':'var(--line)'}">${HEART}</svg>`).join('')}
-function renderPlay(){const q=G.q,s=SECS[q.sid],blitz=G.mode==='blitz';showBuddy(true);if(!G.greeted){G.greeted=1;setBuddy('wave',pickOne(PH.start),1800)}else if(!blitz){setBuddy('lie',Math.random()<.45?pickOne(PH.idle):null)}G.lowSaid=0;
+function renderPlay(){const q=G.q,s=SECS[q.sid],blitz=G.mode==='blitz';showBuddy(true);if(!G.greeted){G.greeted=1;setBuddy('wave',G.mode==='blitz'?'دقيقة وحدة! أسرع ما عندك!':G.rkey==='weak'?'يلا نقوّي النقاط اللي تحتاج تدريب':pickNew(PH.start),1800)}else if(!blitz){setBuddy('lie',Math.random()<.45?pickNew(PH.idle):null)}G.lowSaid=0;
  const head=blitz?`<div class="hud"><button class="icon-btn" id="back" aria-label="رجوع">${BACK}</button><div class="blitz-t" id="bt">${Math.ceil(G.left)}</div><span class="score" id="sc">${G.correct}</span>${muteBtn()}</div>`
   :`<div class="hud"><button class="icon-btn" id="back" aria-label="رجوع">${BACK}</button><div class="prog"><i style="width:${(G.i)/G.total*100}%"></i></div><div class="hearts">${hearts()}</div>${muteBtn()}</div>
    <div class="subhud"><span class="chip">${G.title||s.name} · ${G.i+1} / ${G.total}</span><span class="combo ${G.combo>=2?'on':''}" id="combo">سلسلة ×${G.combo}</span><span class="score" id="sc">${G.score}</span></div><div class="tbar" id="tbar"><i id="ti"></i></div>`;
@@ -1196,12 +1197,12 @@ function renderPlay(){const q=G.q,s=SECS[q.sid],blitz=G.mode==='blitz';showBuddy
  scrollTo(0,0)}
 function answer(j){if(!G||G.locked)return;G.locked=true;cancelAnimationFrame(T.raf);const q=G.q,ok=j===q.ans,btns=[...app.querySelectorAll('.opt')];
  btns.forEach((b,k)=>{b.disabled=true;if(k===q.ans)b.classList.add('right');else if(k===j)b.classList.add('wrong');else b.classList.add('dim')});
- if(G.mode==='blitz'){G.answered++;track(q,ok);if(ok){G.bc=(G.bc||0)+1;store.bestCombo=Math.max(store.bestCombo,G.bc)}else G.bc=0;if(ok){G.correct++;SFX.ok(Math.min(G.correct,6));setBuddy('cheer',G.correct%5===0?pickOne(PH.ok):null,650)}else{SFX.bad();setBuddy('oops',null,800)}flashBg(ok);$('#sc').textContent=G.correct;later(()=>{if(G&&G.mode==='blitz'&&G.left>0){G.q=makeQ(pickOne(['math','flex']),G.used,BLITZ);G.locked=false;renderPlay()}},ok?380:900);return}
+ if(G.mode==='blitz'){G.answered++;track(q,ok);if(ok){G.bc=(G.bc||0)+1;store.bestCombo=Math.max(store.bestCombo,G.bc)}else G.bc=0;if(ok){G.correct++;SFX.ok(Math.min(G.correct,6));setBuddy('cheer',G.correct%5===0?pickNew(PH.ok):null,650)}else{SFX.bad();setBuddy('oops',null,800)}flashBg(ok);$('#sc').textContent=G.correct;later(()=>{if(G&&G.mode==='blitz'&&G.left>0){G.q=makeQ(pickOne(['math','flex']),G.used,BLITZ);G.locked=false;renderPlay()}},ok?380:900);return}
  const el=(performance.now()-G.t0)/1000;
  G.hist.push({q,j,ok});track(q,ok);
  if(ok){G.correct++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);if(G.combo>store.bestCombo){store.bestCombo=G.combo;save()}const mult=Math.min(4,1+Math.floor((G.combo-1)/2)),bonus=Math.max(0,Math.floor((QTIME-el)/5)),pts=(10+bonus)*mult;G.score+=pts;
-  SFX.ok(G.combo);setBuddy('cheer',G.combo>=3?`سلسلة ${G.combo}! لا توقفين`:pickOne(PH.ok));const b=btns[j];b.insertAdjacentHTML('beforeend',`<span class="pts">+${pts}${mult>1?` ×${mult}`:''}</span>`);burst(b,G.combo>=3?40:22)}
- else{G.combo=0;G.lives--;SFX.bad();setBuddy('oops',j<0?'خلص الوقت! عادي':pickOne(PH.bad));later(()=>{const h=$('#ht'+G.lives);if(h)h.classList.add('lost');SFX.lose()},250)}
+  SFX.ok(G.combo);setBuddy('cheer',G.combo===3?'ثلاث ورا بعض! ما تتوقفين!':G.combo===5?'خمسة صح! أنتِ نار!':G.combo===10?'عشرة! ولا غلطة!':pickNew(PH.ok));const b=btns[j];b.insertAdjacentHTML('beforeend',`<span class="pts">+${pts}${mult>1?` ×${mult}`:''}</span>`);burst(b,G.combo>=3?40:22)}
+ else{G.combo=0;G.lives--;SFX.bad();setBuddy('oops',j<0?'خلص الوقت! عادي':pickNew(PH.bad));later(()=>{const h=$('#ht'+G.lives);if(h)h.classList.add('lost');SFX.lose()},250)}
  const c=$('#combo');if(c){c.textContent='سلسلة ×'+G.combo;c.classList.toggle('on',G.combo>=2)}$('#sc').textContent=G.score;
  if(q.reveal)later(()=>q.reveal(ok),ok?200:500);
  G.i++;
@@ -1221,13 +1222,13 @@ function endRound(){clearT();sheetHost.innerHTML='';const sid=G.sid,RK=G.rkey,RP
   ${wrong.length?`<div class="panel"><h3>راجعي اللي فاتك</h3>${wrong.map(h=>`<div class="rv"><p><b>${h.q.prompt}</b></p><p>الصحيح: <b style="color:var(--good)">${h.q.opts[h.q.ans].includes('<svg')?'(شكل)':h.q.opts[h.q.ans]}</b></p><p style="color:var(--muted)">${h.q.exp}</p></div>`).join('')}</div>`:''}</div>`;
  $('#again').onclick=()=>{SFX.tap();startRound(sid,RP,RK,RT)};$('#home').onclick=()=>{SFX.tap();home()};bindMute();
  countUp($('#cnt'),G.score);rankGain($('#rg'),before,store.xp,1500);starDings(stars);
- buddy.style.bottom='';setBuddy(stars?'celebrate':'wave',stars?'فخورة فيك!':'جولة ثانية؟ أنتِ قدها!');if(stars)later(()=>{SFX.win();burst(null,80)},400);
+ buddy.style.bottom='';setBuddy(stars?'celebrate':'wave',c===G.total?'أسطورة! كل الإجابات صح!':stars===3?'جولة ممتازة!':stars===2?'حلو! نبي نجمة زيادة المرة الجاية':stars?'فخورة فيك!':'نعيدها ونصير أحسن!');if(stars)later(()=>{SFX.win();burst(null,80)},400);
  
  G=null;scrollTo(0,0)}
 function rankGain(host,before,after,delay=900){if(!host)return;const gain=after-before;let I=lvlInfo(before);
  host.innerHTML=`<div class="rgemb" id="rgE">${embImg(I.l)}</div><div class="rgmid"><div class="rgtop"><b id="rgN">${lvlName(I.l)}</b><span class="rglv" id="rgL">مستوى ${I.l}</span><span class="rgplus">+${gain}</span></div><div class="rgbar"><i id="rgB" style="width:${I.p*100}%"></i><span class="rgsh"></span></div><small id="rgT">${I.l<MAXL?`${I.into} / ${I.need}`:'أعلى مستوى'}</small></div>`;
  const B=host.querySelector('#rgB'),T=host.querySelector('#rgT');let cur=before,ups=[];if(gain<=0){later(()=>finishSession(host),800);return}
- later(()=>{host.classList.add('go');SFX.whoosh&&SFX.whoosh();const rate=Math.max(gain/1700,.04);let last=performance.now(),tk=0;
+ later(()=>{host.classList.add('go');playS('s_xpfill',.45)||(SFX.whoosh&&SFX.whoosh());const rate=Math.max(gain/1700,.04);let last=performance.now(),tk=0;
   const step=n=>{const dt=n-last;last=n;cur=Math.min(after,cur+rate*dt*Math.max(1,(after-cur)/gain*1.6));const J=lvlInfo(Math.floor(cur));
    if(J.l>I.l){B.style.width='100%';host.classList.remove('lvup');void host.offsetWidth;host.classList.add('lvup');tone(660,0,.12,'triangle',.12);tone(990,.1,.25,'triangle',.12);tone(1320,.22,.35,'sine',.1);burst(host.querySelector('#rgE'),40);
     ups.push(J.l);I=J;later(()=>{host.querySelector('#rgE').innerHTML=embImg(J.l);host.querySelector('#rgN').textContent=lvlName(J.l);host.querySelector('#rgL').textContent='مستوى '+J.l;B.style.transition='none';B.style.width='0%';void B.offsetWidth;B.style.transition='';last=performance.now();requestAnimationFrame(step)},450);return}
@@ -1241,10 +1242,10 @@ function finishSession(host){const S=SESS||{t0:Date.now(),streak:0,lv:lvlOf(stor
  if(nl>S.lv)items.push(`<div class="acc lv">${embImg(nl)}<b>${rk?'رتبة جديدة':'مستوى جديد'}</b><small>${lvlName(nl)}</small></div>`);
  nb.forEach(([id,n])=>items.push(`<div class="acc">${badgeSVG(id)}<b>وسام</b><small>${n}</small></div>`));
  if(S.streak>1)items.push(`<div class="acc st"><svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="#F2994A"/></svg><b>${S.streak} أيام</b><small>ورا بعض</small></div>`);
- if(!items.length||!host)return;const box=document.createElement('div');box.className='accs';box.innerHTML=`<h4>إنجازات هذي الجولة</h4><div class="accrow">${items.join('')}</div>`;host.after(box);
- box.querySelectorAll('.acc').forEach((a,i)=>later(()=>{a.classList.add('in');tone(784*Math.pow(1.12,i),0,.1,'triangle',.12);tone(1568*Math.pow(1.12,i),.06,.3,'sine',.07);burst(a,26)},250+i*420));
+ if(!items.length||!host)return;setBuddy('celebrate','شوفي وش جمعتِ اليوم!');const box=document.createElement('div');box.className='accs';box.innerHTML=`<h4>إنجازات هذي الجولة</h4><div class="accrow">${items.join('')}</div>`;host.after(box);
+ box.querySelectorAll('.acc').forEach((a,i)=>later(()=>{a.classList.add('in');playS('s_acc',.55);tone(784*Math.pow(1.12,i),0,.1,'triangle',.08);tone(1568*Math.pow(1.12,i),.06,.3,'sine',.07);burst(a,26)},250+i*420));
  later(()=>{if(nl>S.lv)queueLevel(nl);nb.forEach(([id,n,d])=>CQ.push({t:'badge',id,n,d}));if(S.streak>1)queueStreak(S.streak);runCQ()},450+items.length*420+700)}
-function starDings(stars){for(let i=0;i<stars;i++)later(()=>{tone(880*Math.pow(1.26,i),0,.09,'triangle',.14);tone(1760*Math.pow(1.26,i),.05,.25,'sine',.08);playS('s_stars',.35)},300+i*350+250)}
+function starDings(stars){for(let i=0;i<stars;i++)later(()=>{tone(880*Math.pow(1.26,i),0,.09,'triangle',.14);tone(1760*Math.pow(1.26,i),.05,.25,'sine',.08);playS('s_star',.5)||playS('s_stars',.35)},300+i*350+250)}
 function countUp(el,to){const t0=performance.now(),d=1100;const f=n=>{const p=Math.min(1,(n-t0)/d);{const v=Math.round(to*(1-Math.pow(1-p,3)));if(v!==+el.textContent&&(n-(el._tk||0))>55){el._tk=n;tone(900+300*p,0,.025,'square',.03)}el.textContent=v}if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 /* ---------- blitz ---------- */
@@ -1263,7 +1264,7 @@ function mockPicker(){clearT();G=null;showBuddy(true);setBuddy('wave','اختا�
  $('#back').onclick=home;bindMute();app.querySelectorAll('.picker button').forEach(b=>b.onclick=()=>{SFX.tap();startMock(+b.dataset.n)})}
 function startMock(n){beginPlay();const used=new Set(),per=n/4;const list=shuffle(Object.keys(SECS).flatMap(sid=>Array.from({length:per},()=>makeQ(sid,used))));
  G={mode:'mock',list,i:0,res:Array(n).fill(null),left:n*75};renderMock();
- mockTimer()}
+ mockTimer();later(()=>{const v=voiceFor('اختبار تجريبي، ركّزي وخذي وقتك');v&&playS(v,.95)},500)}
 function mockTimer(){T.iv=setInterval(()=>{if(!G||G.mode!=='mock')return;G.left--;const t=$('#mt');if(t){t.textContent=fmt(G.left);t.style.color=G.left<120?'var(--bad)':''}if(G.left<=0)endMock()},1000)}
 const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 function renderMock(){T.ids.forEach(clearTimeout);T.ids=[];showBuddy(true);if(!G.greeted){G.greeted=1;setBuddy('wave','بالتوفيق يا أمل!',1800)}else setBuddy('lie');const q=G.list[G.i],s=SECS[q.sid],n=G.list.length,last=G.i===n-1,done=G.res.filter(x=>x!=null).length;
@@ -1283,7 +1284,7 @@ function endMock(){clearT();const SL=lvlOf(G.startXP!=null?G.startXP:store.xp);G
  <div class="panel"><h3>نتيجتك في كل محور</h3>${per.map(r=>`<div class="srow" style="${cvars(r.sid)}"><span>${SECS[r.sid].name}</span><div class="prog"><i style="width:${r.ok/r.n*100}%;background:${gcol(r.ok/r.n)}"></i></div><b style="color:${gcol(r.ok/r.n)}">${r.ok}/${r.n}</b></div>`).join('')}${weak.ok<weak.n?`<p class="lead" style="margin-top:8px">ركّزي تدريبك القادم على جزيرة: <b>${SECS[weak.sid].name}</b></p>`:''}</div>
  ${wrong.length?`<div class="panel"><h3>مراجعة الأخطاء</h3>${wrong.map(({q,j})=>`<div class="rv"><p><b>${q.prompt}</b></p><p>الصحيح: <b style="color:var(--good)">${q.opts[q.ans].includes('<svg')?'(شكل)':q.opts[q.ans]}</b>${G.res[j]==null?' · لم تُجيبي':''}</p><p style="color:var(--muted)">${q.exp}</p></div>`).join('')}</div>`:''}
  <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="again" style="--cd:var(--sund)">${wasTest?'رجوع لخريطة الرحلة':'اختبار جديد'}</button><button class="btn ghost" id="home">الخريطة</button></div>`;
- showBuddy(true);setBuddy(pct>=PASSP?'celebrate':'wave',pct>=PASSP?'فخورة فيك!':'نراجع ونرجع أقوى!');$('#again').onclick=wasTest?()=>testsScreen(TID):mockPicker;$('#home').onclick=home;bindMute();if(pct>=PASSP){SFX.win();burst(null,90)}rankGain($('#rg'),bX,store.xp,1200);G=null;scrollTo(0,0)}
+ showBuddy(true);setBuddy(pct>=PASSP?'celebrate':'wave',wasTest?(pct>=PASSP?'اجتزتِ المحطة! نروح للي بعدها':'ما عليه، نعيد المحطة ونعدّيها'):pct>=.9?'جولة ممتازة!':pct>=PASSP?'فخورة فيك!':'نعيدها ونصير أحسن!');$('#again').onclick=wasTest?()=>testsScreen(TID):mockPicker;$('#home').onclick=home;bindMute();if(pct>=PASSP){SFX.win();burst(null,90)}rankGain($('#rg'),bX,store.xp,1200);G=null;scrollTo(0,0)}
 
 function fitStage(){const st=$('#stage');if(!st)return;const fw=st.querySelector('.figwrap'),ps=st.querySelector('.passage');const room=()=>innerHeight-st.getBoundingClientRect().top-(innerWidth<=760&&document.body.classList.contains('play')?96:12);
  if(ps)ps.style.maxHeight='';if(fw){fw.style.zoom=1;let z=1;while(st.scrollHeight>room()&&z>.42){z-=.05;fw.style.zoom=z}}
@@ -1326,7 +1327,7 @@ function showCeleb(c){const ov=document.createElement('div');ov.className='celeb
  if(c.t==='badge'){ov.innerHTML=`${rays}<div class="cbox"><div class="ctag">وسام جديد!</div><div class="cbadge">${badgeSVG(c.id)}</div><h2>${c.n}</h2><p>${c.d}</p><button class="btn" id="cok">كفو!</button></div>`;playS('s_badge',.75)||SFX.level();later2(()=>playS('v_badge',.95),600)}
  else if(c.t==='level'){const rk=tierOf(c.l)===1||c.l>=MAXL,pl=c.l-1;ov.classList.add(rk?'rankup':'tierup');
   ov.innerHTML=`${rays}<div class="cbox"><div class="ctag">${rk?'رتبة جديدة!':'مستوى جديد!'}</div><div class="estage">${rk&&pl>=1?`<div class="eold">${embImg(pl)}</div>`:''}<div class="enew">${embImg(c.l)}</div><div class="eshine"></div></div><div class="clvl">${c.l}</div><h2>${lvlName(c.l)}</h2><p>${c.l<MAXL?(rk?`وصلتِ رتبة ${RANKS[rankOf(c.l)][0]}! الرتبة الجاية: ${RANKS[Math.min(9,rankOf(c.l)+1)][0]}`:`باقي ${XPN(c.l)} نقطة على المستوى ${c.l+1}`):'وصلتِ أعلى رتبة: أسطورة موهبة!'}</p><button class="btn" id="cok">${rk?'واااو!':'يا سلام!'}</button></div>`;
-  playS('s_lvlup',.8)||SFX.level();if(rk){setTimeout(()=>{SFX.whoosh&&SFX.whoosh()},700);setTimeout(()=>{playS('s_badge',.7);burst(ov.querySelector('.enew'),120)},1500)}later2(()=>playS('v_lvlup',.95),rk?1900:900)}
+  (rk?playS('s_rankup',.8):playS('s_lvlup',.8))||SFX.level();if(rk){setTimeout(()=>{SFX.whoosh&&SFX.whoosh()},700);setTimeout(()=>{playS('s_badge',.7);burst(ov.querySelector('.enew'),120)},1500)}later2(()=>playS(rk?'v_rank':'v_lvlup',.95)||playS('v_lvlup',.95),rk?1900:900)}
  else {ov.innerHTML=`${rays}<div class="cbox"><div class="ctag">تدريب متواصل!</div><div class="cflame"><svg viewBox="0 0 24 24"><path d="M12 2c2.5 3.5 6 6 6 10.5a6 6 0 0 1-12 0c0-2.5 1.2-3.8 2.4-4.8 0 2.4 1.2 3.6 2.4 3.6 0-3.6-1.2-6 1.2-9.3z" fill="#F2994A"/><path d="M12 11c1 1.5 2.5 2.5 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1.2.6-1.8 1.2-2.3 0 1 .5 1.6 1 1.6 0-1.6-.5-2.6.3-3.8z" fill="#F7DC8C"/></svg><b>${c.n}</b></div><h2>${c.n} أيام ورا بعض</h2><p>كمّلي بكرة عشان تكبر الشعلة!</p><button class="btn" id="cok">يلا!</button></div>`;playS('s_streak',.75)||SFX.ok(3);later2(()=>playS('v_streak',.95),500)}
  document.body.appendChild(ov);
  setTimeout(()=>{playS('s_confetti',.55);burst(ov.querySelector('.cbox'),90);setTimeout(()=>burst(null,70),500)},250);
