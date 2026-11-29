@@ -447,7 +447,7 @@ html,body{height:100%;overflow:hidden}
 .pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}.pstats b{display:block;font:800 26px var(--display);color:var(--c2d)}.pstats small{color:var(--muted);font-size:12px}
 .bgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .bcell{display:grid;justify-items:center;gap:2px;text-align:center;cursor:pointer}.bcell .bdg{width:min(86px,100%)}.bcell b{font-size:12px}.bcell small{font-size:10px;color:var(--muted);line-height:1.2}
-.bdg{display:block;aspect-ratio:1;object-fit:contain}.bdg.locked{filter:grayscale(1) opacity(.35)}.bcell.got .bdg{filter:drop-shadow(0 4px 8px rgba(242,201,76,.4))}
+.bdg{display:block;aspect-ratio:1;object-fit:contain}.bdg.locked{filter:grayscale(.9) brightness(1.05) opacity(.5)}.bcell{position:relative}.bcell:not(.got):after{content:'';position:absolute;top:calc(min(86px,100%) - 26px);left:50%;margin-left:12px;width:22px;height:22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='11' width='12' height='9' rx='2' fill='%23B8A9AE'/%3E%3Cpath d='M8.5 11V8a3.5 3.5 0 0 1 7 0v3' stroke='%23B8A9AE' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 1px 4px rgba(0,0,0,.15)}.bcell.got .bdg{filter:drop-shadow(0 4px 8px rgba(242,201,76,.4))}
 .bcell.wig .bdg{animation:jump .5s}
 @media (max-width:540px){.pgrid{grid-template-columns:1fr}.bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.pstats{grid-template-columns:repeat(2,1fr);gap:8px}.lstep b{font-size:9px}}
 
@@ -1193,7 +1193,7 @@ function fitStage(){const st=$('#stage');if(!st)return;const fw=st.querySelector
 addEventListener('resize',fitStage);
 /* ================= progression: stats, streak, badges, celebrations ================= */
 store.stat=store.stat||{};store.sec=store.sec||{};store.ach=store.ach||{};store.days=store.days||{last:'',streak:0,best:0};store.total=store.total||0;store.bestCombo=store.bestCombo||0;
-function track(q,ok){if(!q)return;const k=q.kind,s=q.sid;(store.stat[k]=store.stat[k]||{c:0,t:0,sid:s});store.stat[k].t++;if(ok)store.stat[k].c++;(store.sec[s]=store.sec[s]||{c:0,t:0});store.sec[s].t++;if(ok){store.sec[s].c++;store.total++}save()}
+function track(q,ok){if(!q)return;const k=q.kind,s=q.sid;(store.stat[k]=store.stat[k]||{c:0,t:0,sid:s});store.stat[k].t++;if(ok)store.stat[k].c++;(store.sec[s]=store.sec[s]||{c:0,t:0});store.sec[s].t++;if(ok){store.sec[s].c++;store.total++}save();if(ok&&!(G&&(G.mode==='blitz'||G.mode==='mock')))setTimeout(checkProgress,900)}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function touchDay(){const t=today(),D=store.days;if(D.last===t)return false;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();D.streak=D.last===ys?D.streak+1:1;D.best=Math.max(D.best||0,D.streak);D.last=t;save();return D.streak>1}
 const passedN=()=>Object.values(store.tests||{}).filter(v=>v>=50).length;
@@ -1240,7 +1240,7 @@ function detailHTML(){return Object.keys(SECS).map(sid=>{const S=store.sec[sid]|
  const rows=[...ks].map(k=>{const v=store.stat[k]||{c:0,t:0};return [k,v]}).sort((a,b)=>(b[1].t?1:0)-(a[1].t?1:0)||(a[1].t?a[1].c/a[1].t:0)-(b[1].t?b[1].c/b[1].t:0)).map(([k,v])=>{const a=v.t?v.c/v.t:0,cl=!v.t?'n':a>=.75?'g':a>=.5?'m':'w';return `<div class="drow ${cl}"><b>${k}</b><div class="dbar"><i style="width:${v.t?Math.max(a*100,4):0}%"></i></div><span class="dnum">${v.t?Math.round(a*100)+'٪':'—'}</span><small>${v.t?v.c+'/'+v.t:'لم تُجرَّب'}</small></div>`}).join('');
  return `<div class="pcard dsec" style="${cvars(sid)}"><h3><span class="pfl sm" style="background-image:url(assets/flower-${FLOWER[sid]}.webp)"></span>${SECS[sid].name}<small>${S.t?`دقة ${Math.round(S.c/S.t*100)}٪ · ${S.t} سؤال`:'لم تبدأ بعد'}</small></h3>${rows}</div>`}).join('')+`<div class="dleg"><span class="g">ممتاز ٧٥٪+</span><span class="m">متوسط ٥٠–٧٤٪</span><span class="w">يحتاج تدريب أقل من ٥٠٪</span><span>تشمل الجولات والاختبارات وتحدي الدقيقة</span></div>`}
 /* ---------- progress page ---------- */
-function progressScreen(){clearT();G=null;sheetHost.innerHTML='';showBuddy(false);if(!progressScreen.k){progressScreen.k=1;playS('s_open',.6)}
+function progressScreen(){clearT();checkProgress();G=null;sheetHost.innerHTML='';showBuddy(false);if(!progressScreen.k){progressScreen.k=1;playS('s_open',.6)}
  const l=lvlOf(store.xp),p=(store.xp%PER)/PER;
  const steps=LEVELS.map((n,i)=>`<div class="lstep ${i+1<l?'done':''} ${i+1===l?'cur':''}"><span>${i+1}</span><b>${n}</b></div>`).join('');
  const accs=Object.entries(store.stat).filter(([k,v])=>v.t>=3).map(([k,v])=>[k,v.c/v.t,v.t,v.sid]);
